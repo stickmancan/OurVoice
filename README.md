@@ -47,6 +47,8 @@ npm start -- --dist
 
 The build produces `dist/` for hosting and `OurVoice-preview.html` as a separate portable file. Open the portable file in a current browser; all app modules, styles, the logo and TriMarc PDF are embedded. The hosted version remains the recommended daily-use experience.
 
+If an attachment or file viewer only shows the opening screen, select **Open the live OurVoice app**. This plain link works without the preview running JavaScript and opens the [hosted app](https://stickmancan.github.io/OurVoice/) in your browser.
+
 ## Deploy
 
 GitHub Pages is configured to use GitHub Actions. A push to `main` runs the tests, builds the app, uploads the static artifact and deploys it. No API keys are required. Hash routing and relative asset paths support `/OurVoice/` as a project site.

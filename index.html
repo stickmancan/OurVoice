@@ -16,10 +16,17 @@
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
-  <div id="app"><div class="loading-shell"><span class="brand-word">OurVoice<span>.</span></span><p>Opening a space for considered ideas…</p></div></div>
+  <div id="app">
+    <main id="main" class="loading-shell" tabindex="-1" aria-labelledby="opening-title">
+      <h1 id="opening-title" class="brand-word">OurVoice<span>.</span></h1>
+      <p>Opening a space for considered ideas…</p>
+      <a class="btn btn-primary" href="https://stickmancan.github.io/OurVoice/" target="_blank" rel="noopener noreferrer">Open the live OurVoice app</a>
+      <p>If this file preview stays on this screen, use the link above to open OurVoice in Safari or another browser.</p>
+    </main>
+  </div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <dialog id="modal" class="modal"></dialog>
-  <noscript><p class="noscript">OurVoice needs JavaScript to save your views on this device. Please enable it in your browser.</p></noscript>
+  <noscript><p class="noscript">This viewer is not running JavaScript. Use “Open the live OurVoice app” above, then allow JavaScript in your browser.</p></noscript>
   <script type="module" src="./app.js"></script>
 </body>
 </html>
