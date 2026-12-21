@@ -25,3 +25,8 @@ Observed through the actual user interface:
 - Visually inspect the desktop home page, TriMarc choices/result and money diagram.
 
 The live check prompted two refinements: preserve scroll when selecting another money flow, and space labels around smaller amounts. A separate responsive-preview page contains real 390px and 768px iframes for visual verification without altering the app itself. It is excluded from search indexing and shares the current browser’s journal.
+
+
+Responsive browser review rendered the real app inside 390px and 768px frames. Both home-page documents had matching viewport and scroll widths (no page-level horizontal overflow). The phone layout showed its fixed five-item navigation, stacked TriMarc controls and a scrollable native editor dialog within the viewport. This is a desktop Chromium check at those widths, not an iOS Safari hardware test.
+
+The deployment now versions all script imports and stylesheets consistently. This was added after a browser retained old unversioned assets across a successful deployment; fresh revisions should not mix old and new modules. Money selection updates the current route without a full navigation and restores scroll and keyboard focus.

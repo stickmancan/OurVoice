@@ -27,7 +27,22 @@ for (const filename of files) {
   await mkdir(path.dirname(destination), { recursive: true });
   await copyFile(path.join(root, filename), destination);
 }
-await copyFile(path.join(root, 'index.html'), path.join(dist, '404.html'));
+// Every deployed HTML revision uses one coherent set of versioned modules.
+// This prevents a cached browser from mixing files from different deployments.
+const suppliedRevision = process.env.GITHUB_SHA || '';
+const assetVersion = /^[a-f0-9]{7,40}$/i.test(suppliedRevision) ? suppliedRevision.slice(0,12) : `local-${Date.now().toString(36)}`;
+for (const filename of moduleFiles) {
+  let source = await readFile(path.join(dist, filename), 'utf8');
+  source = source.replace(/(\bfrom\s*['"])(\.\/[^'"]+\.js)(['"])/g, (match, before, relative, after) => {
+    return moduleFiles.includes(relative.slice(2)) ? `${before}${relative}?v=${assetVersion}${after}` : match;
+  });
+  await writeFile(path.join(dist, filename), source);
+}
+let deployedHtml = await readFile(path.join(dist, 'index.html'), 'utf8');
+for (const filename of ['app.js', ...stylesheets]) deployedHtml = deployedHtml.replaceAll(`./${filename}"`, `./${filename}?v=${assetVersion}"`);
+deployedHtml = deployedHtml.replace('</head>', `<meta name="ourvoice-build" content="${assetVersion}">\n</head>`);
+await writeFile(path.join(dist, 'index.html'), deployedHtml);
+await copyFile(path.join(dist, 'index.html'), path.join(dist, '404.html'));
 await writeFile(path.join(dist, '.nojekyll'), '');
 
 // Build a separate self-contained preview. The deployed site keeps its strict

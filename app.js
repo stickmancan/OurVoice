@@ -220,7 +220,13 @@ async function handleAction(event) {
     else if (action==='reset-search') {topic='all';query='';render();document.querySelector('#idea-search')?.focus({preventScroll:true});}
     else if (action==='journal-tab') {journalTab=control.dataset.tab;render();document.querySelector(`[data-tab="${journalTab}"]`)?.focus({preventScroll:true});}
     else if (action==='power-role') {powerRole=id;render();document.querySelector(`[data-action="power-role"][data-id="${id}"]`)?.focus({preventScroll:true});}
-    else if (action==='money-node') navigate(id?`#/money/${encodeURIComponent(id)}`:'#/money');
+    else if (action==='money-node') {
+      const scroll = {top:window.scrollY,left:window.scrollX,behavior:'instant'};
+      const focusSelector = control.classList.contains('money-choice') ? `.money-choice[data-id="${id}"]` : id ? `.money-svg-node[data-id="${id}"]` : '.money-reset';
+      history.replaceState(null,'',id?`#/money/${encodeURIComponent(id)}`:'#/money');
+      render();
+      requestAnimationFrame(()=>{window.scrollTo(scroll);document.querySelector(focusSelector)?.focus({preventScroll:true});});
+    }
     else if (action==='history') showHistory(id);
     else if (action==='remove-reception') {persist(removePosition(state,id),'Your reception was cleared.');render();}
     else if (action==='remove-belief') {
