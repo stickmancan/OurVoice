@@ -76,7 +76,7 @@ The TriMarc PDF is the source of the notation. The code explicitly follows its D
 
 ## Validation
 
-The automated suite covers journal immutability and persistence, corruption and import limits, invalid URLs, safe data shapes, legitimate zero responses, historical records, all valid TriMarc combinations, malformed codes and conservation of money across every Sankey stage. A separate development smoke check exercised 26 rendered routes and the main delegated form/actions. Real-browser checks are recorded in [validation notes](docs/validation.md).
+The automated suite covers journal immutability and persistence, corruption and import limits, invalid URLs, safe data shapes, legitimate zero responses, historical records, all valid TriMarc combinations, malformed codes and conservation of money across every Sankey stage. A separate development smoke check exercised 26 rendered routes and the main delegated form/actions. The live browser verified private idea creation, zero reception persistence, explicit TriMarc consent, separate belief storage, backup download and test-data removal. Further real-browser checks are recorded in [validation notes](docs/validation.md).
 
 ## Rights
 

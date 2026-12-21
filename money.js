@@ -88,7 +88,9 @@ const nodeHref = id => `#/money/${encodeURIComponent(id)}`;
 function layout() {
   const positions = new Map();
   const x = [160, 350, 650, 920];
-  const gaps = [12, 0, 10, 36];
+  // Spending labels have two lines. A 20px gap keeps even the £5/£4
+  // neighbours apart without changing any ribbon's £-to-pixel scale.
+  const gaps = [12, 0, 20, 36];
   for (const stage of [0, 1, 2, 3]) {
     const group = MONEY_NODES.filter(node => node.stage === stage);
     const height = group.reduce((sum, node) => sum + node.value * MONEY_UNIT_HEIGHT, 0) + gaps[stage] * (group.length - 1);
@@ -144,7 +146,7 @@ function svgDiagram(selectedId) {
     } else {
       const labelX = node.stage === 0 ? 145 : node.stage === 2 ? 636 : 943;
       const anchor = node.stage === 3 ? 'start' : 'end';
-      const bg = node.stage === 2 ? `<rect class="money-label-backing" x="438" y="${centre - 19}" width="204" height="38" rx="5"/>` : '';
+      const bg = node.stage === 2 ? `<rect class="money-label-backing" x="438" y="${centre - 17}" width="204" height="34" rx="5"/>` : '';
       label = `${bg}<text class="money-svg-label" x="${labelX}" y="${centre - 3}" text-anchor="${anchor}">${escape(node.title)}</text><text class="money-svg-amount" x="${labelX}" y="${centre + 13}" text-anchor="${anchor}">${amount(node.value)} · ${percent(node.value)}</text>`;
     }
     return `<a class="money-svg-node ${connected.has(node.id) ? '' : 'money-node-muted'} ${selectedId === node.id ? 'money-node-selected' : ''}" href="${nodeHref(node.id)}" data-action="money-node" data-id="${node.id}" aria-label="Explore ${escape(node.title)}: ${amount(node.value)} in the illustrative £100 model" ${selectedId === node.id ? 'aria-current="true"' : ''}><title>${escape(node.title)}: ${amount(node.value)}. Select to explore.</title><rect class="money-node-focus" x="${node.x - 4}" y="${node.y - 4}" width="20" height="${node.height + 8}" rx="4"/><rect class="money-node-bar" x="${node.x}" y="${node.y}" width="${node.width}" height="${node.height}" fill="${node.colour}" rx="1.5"/>${label}</a>`;

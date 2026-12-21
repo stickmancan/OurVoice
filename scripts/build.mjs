@@ -7,7 +7,7 @@ const dist = path.join(root, 'dist');
 const moduleFiles = ['app.js', 'model.js', 'trimarc.js', 'data.js', 'icons.js', 'money.js', 'natural.js', 'trust.js'];
 const stylesheets = ['styles.css', 'money.css'];
 const requiredFiles = ['index.html', ...stylesheets, ...moduleFiles, 'assets/mark.svg', 'manifest.webmanifest'];
-const optionalFiles = ['assets/TriMarc-of-Political-and-Social-Discourse.pdf', 'service-worker.js'];
+const optionalFiles = ['assets/TriMarc-of-Political-and-Social-Discourse.pdf', 'service-worker.js', 'responsive-preview.html', 'responsive-preview.css'];
 
 const exists = async filename => {
   try { await access(path.join(root, filename)); return true; }

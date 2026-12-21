@@ -32,3 +32,15 @@ test('unknown route text cannot inject markup into the money view', () => {
   assert.ok(markup.includes('Illustrative model, not official accounts.'));
   assert.ok(markup.includes('Read every amount in a table'));
 });
+
+test('spending label plates stay separate even for the smallest neighbouring flows', () => {
+  const markup = renderMoneyPage();
+  const plates = [...markup.matchAll(/<rect class="money-label-backing" x="[^"]+" y="([^"]+)" width="[^"]+" height="([^"]+)"/g)]
+    .map(match => ({ top: Number(match[1]), bottom: Number(match[1]) + Number(match[2]) }));
+  assert.equal(plates.length, 7);
+  for (let index = 1; index < plates.length; index += 1) {
+    assert.ok(plates[index - 1].bottom + 3 <= plates[index].top, 'Spending labels must have visible separation.');
+  }
+  assert.ok(plates[0].top > 50, 'Labels must stay beneath the column headings.');
+  assert.ok(plates.at(-1).bottom < 600, 'Labels must fit within the existing SVG height.');
+});

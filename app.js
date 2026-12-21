@@ -19,6 +19,7 @@ let triExample = false;
 let pendingImport = null;
 let toastTimer;
 let storageOK = true;
+let lastRenderedPage = '';
 const navItems = [
   ['focus', 'The focus', 'leaf'],
   ['explore', 'Ideas', 'explore'],
@@ -155,6 +156,7 @@ function missingPage() {
 }
 function render(scroll=false) {
   const {page,id}=route();
+  const preserveMoneyScroll = page === 'money' && lastRenderedPage === 'money';
   let content;
   if (page==='explore') content=explorePage();
   else if (page==='focus') content=renderFocusPage(id||'overview');
@@ -170,8 +172,9 @@ function render(scroll=false) {
   app.innerHTML=header(page)+`<main id="main" class="page-shell" tabindex="-1">${content}</main>`+footer();
   const titles={explore:'Ideas worth considering',focus:'Natural monopolies',real:'Keeping it real',money:'Follow the money',idea:findIdea(id)?.title||'Idea',perspectives:'The reading room',power:'Who holds power?',trimarc:'The TriMarc',voice:'My voice',about:'Our purpose'};
   document.title=`${titles[page]||'A space for considered ideas'} — OurVoice`;
-  if (scroll) { window.scrollTo({top:0,behavior:'instant'}); document.querySelector('#main').focus({preventScroll:true}); }
+  if (scroll && !preserveMoneyScroll) { window.scrollTo({top:0,behavior:'instant'}); document.querySelector('#main').focus({preventScroll:true}); }
   if (page==='about'&&id==='privacy'&&scroll) document.querySelector('#privacy')?.scrollIntoView();
+  lastRenderedPage = page;
 }
 function openModal(title,body,footer='') {
   pendingImport = null;
