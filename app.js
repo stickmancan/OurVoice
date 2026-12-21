@@ -1,0 +1,336 @@
+import { POSITIONS, STORAGE_KEY, createEmptyState, loadState, saveState, setPosition, removePosition, toggleBookmark, addIdea, updateIdea, deleteIdea, exportState, importState, safeExternalUrl, validateIdea, setBelief, removeBelief } from './model.js';
+import { TRIMARC_AXES, CONSENT_OPTIONS, normaliseTrimarc, encodeTrimarc, decodeTrimarc, describeTrimarc } from './trimarc.js';
+import { TOPICS, IDEAS, READING_PACKS, POWER_ROLES, SOURCE_CHECKED, PUBLISHERS } from './data.js';
+import { icon, forumGraphic } from './icons.js';
+import { renderMoneyPage } from './money.js';
+import { renderFocusPage } from './natural.js';
+import { renderTrustPage } from './trust.js';
+
+const app = document.querySelector('#app');
+const modal = document.querySelector('#modal');
+let state = loadState();
+let topic = 'all';
+let query = '';
+let journalTab = 'positions';
+let powerRole = POWER_ROLES[0].id;
+let tri = { force: null, scale: null, enforcement: null, consent: null };
+let triTarget = '';
+let triExample = false;
+let pendingImport = null;
+let toastTimer;
+let storageOK = true;
+const navItems = [
+  ['focus', 'The focus', 'leaf'],
+  ['explore', 'Ideas', 'explore'],
+  ['perspectives', 'Perspectives', 'perspectives'],
+  ['trimarc', 'TriMarc', 'trimarc'],
+  ['power', 'Power & money', 'power'],
+  ['real', 'Keeping it real', 'shield'],
+  ['voice', 'My voice', 'voice'],
+];
+const topicIcons = { all: 'all', energy: 'energy', water: 'water', transport: 'transport', ai: 'ai', democracy: 'democracy' };
+const e = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const topicName = id => TOPICS.find(t => t.id === id)?.label || 'Your idea';
+const dateLabel = value => new Date(value).toLocaleDateString('en-GB', {day:'numeric',month:'short',year:'numeric'});
+const timeLabel = value => new Date(value).toLocaleTimeString('en-GB', {hour:'2-digit',minute:'2-digit'});
+const positionLabel = value => POSITIONS.find(p => p.value === value)?.label || 'Not recorded';
+const isOwn = id => state.ideas.some(i => i.id === id);
+const allIdeas = () => [...state.ideas.map(i => ({...i, summary:i.rationale.slice(0,150) + (i.rationale.length>150?'…':''), kicker:'Your personal idea', sources:i.sourceUrl?[{title:i.sourceTitle||'Your source',publisher:new URL(i.sourceUrl).hostname,url:i.sourceUrl}]:[], question:'What evidence would help you develop this idea?'})), ...IDEAS];
+const findIdea = id => allIdeas().find(i => i.id === id);
+const route = () => {
+  const raw = location.hash.replace(/^#\/?/, '').split('?')[0];
+  let [page='explore',id=''] = raw.split('/');
+  if (!page) page = 'explore';
+  try { id = decodeURIComponent(id); } catch { id = ''; }
+  return {page,id};
+};
+function extLink(url, text, classes='text-link') {
+  const href = safeExternalUrl(url);
+  return href ? `<a class="${e(classes)}" href="${e(href)}" target="_blank" rel="noopener noreferrer">${e(text)} ${icon('arrowUp')}</a>` : e(text);
+}
+function toast(text) {
+  const element = document.querySelector('#toast');
+  element.textContent = text;
+  element.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => element.classList.remove('show'), 4200);
+}
+function persist(next, message) {
+  state = next;
+  storageOK = saveState(state);
+  if (message) toast(storageOK ? message : 'Your change is in this tab, but this browser could not save it. Export a backup before closing.');
+  return storageOK;
+}
+function navigate(hash) {
+  if (location.hash === hash) render(true);
+  else location.hash = hash;
+}
+function header(page) {
+  const active = page === 'idea' ? 'explore' : page === 'money' ? 'power' : page;
+  const links = navItems.map(([id,label,ico]) => `<a href="#/${id}" class="nav-link ${active===id?'active':''}" ${active===id?'aria-current="page"':''}>${e(label)}</a>`).join('');
+  return `<header class="site-header"><div class="header-inner">
+    <a class="brand" href="#/explore" aria-label="OurVoice home"><img src="./assets/mark.svg" alt="" width="38" height="38"><span class="brand-word">OurVoice<span>.</span></span></a>
+    <nav class="desktop-nav" aria-label="Main navigation">${links}</nav>
+    <div class="header-actions"><a class="btn btn-small btn-primary" href="#/voice" data-action="new-idea">${icon('plus')}<span>Add an idea</span></a><a class="avatar" href="#/voice" aria-label="My voice">${icon('voice')}</a></div>
+  </div></header>
+  <nav class="mobile-nav" aria-label="Mobile navigation">${navItems.filter(([id])=>['focus','explore','trimarc','power','voice'].includes(id)).map(([id,label,ico])=>`<a class="mobile-nav-link ${active===id?'active':''}" href="#/${id}" ${active===id?'aria-current="page"':''}>${icon(ico)}<span>${id==='power'?'Power':id==='perspectives'?'Read':e(label)}</span></a>`).join('')}</nav>`;
+}
+function footer() {
+  return `<footer class="footer"><div class="footer-inner"><div><a class="brand" href="#/explore"><span class="brand-word">OurVoice<span>.</span></span></a><p>A little more understanding. A better way forward.</p></div><div class="footer-links"><a href="#/about">Our purpose</a><a href="#/real">Keeping it real</a><a href="#/money">Follow the money</a><a href="#/perspectives">Reading room</a><a href="#/about/privacy">Privacy & your data</a><a href="./assets/TriMarc-of-Political-and-Social-Discourse.pdf" target="_blank" rel="noopener">Read the TriMarc</a><span class="privacy-chip">${icon('lock')} Personal preview · v0.1</span></div></div></footer>`;
+}
+function previewBanner() {
+  return `<div class="preview-banner"><span>${icon('shield')}<strong>Room to think.</strong> Your views stay on this device.</span><a href="#/about/privacy">How this preview works ${icon('arrow')}</a></div>${!storageOK?'<div class="note note-warning" role="alert">This browser could not save your latest change. Keep this tab open and export your data from My voice.</div>':''}`;
+}
+function pageHeading(eyebrow,title,description,action='') {
+  return `<div class="page-heading"><div><p class="eyebrow">${e(eyebrow)}</p><h1>${title}</h1><p class="page-intro">${description}</p></div>${action}</div>`;
+}
+function topicBadge(id) { return `<span class="topic-badge ${e(topicIcons[id]||'democracy')}">${icon(topicIcons[id]||'democracy')}${e(topicName(id))}</span>`; }
+function ideaCard(idea) {
+  const bookmarked = state.bookmarks.includes(idea.id);
+  const reception = state.positions[idea.id];
+  const belief = state.beliefs[idea.id];
+  return `<article class="idea-card" data-idea-card="${e(idea.id)}"><div class="card-top">${topicBadge(idea.topic)}<button class="icon-btn bookmark-btn ${bookmarked?'saved':''}" data-action="bookmark" data-id="${e(idea.id)}" aria-label="${bookmarked?'Remove from':'Add to'} reading list: ${e(idea.title)}" aria-pressed="${bookmarked}">${icon('bookmark')}</button></div><p class="card-label">${isOwn(idea.id)?'Your idea · private':'Starter statement'}</p><h3 class="idea-title"><a href="#/idea/${encodeURIComponent(idea.id)}">${e(idea.title)}</a></h3><p class="idea-summary">${e(idea.summary)}</p>${reception?`<p class="saved-position" data-value="${reception.value}">${icon('check')} Your reception: ${e(positionLabel(reception.value))}</p>`:''}${belief?`<p class="belief-summary">Your TriMarc <strong>${e(encodeTrimarc(belief))}</strong></p>`:''}<div class="card-footer"><span class="card-label">${isOwn(idea.id)?'Develop your thinking':'Reasoning + counterpoint'}</span><a class="read-link" href="#/idea/${encodeURIComponent(idea.id)}" aria-label="Explore: ${e(idea.title)}">Explore ${icon('arrow')}</a></div></article>`;
+}
+function filteredIdeas() { return IDEAS.filter(i=>(topic==='all'||i.topic===topic) && `${i.title} ${i.summary} ${i.rationale} ${topicName(i.topic)}`.toLowerCase().includes(query.toLowerCase().trim())); }
+function exploreResults() {
+  const ideas = filteredIdeas();
+  return ideas.length ? ideas.map(ideaCard).join('') : `<div class="empty-state"><div class="empty-icon">${icon('search')}</div><h3>No matching ideas yet</h3><p>Try another word or topic, or start a new idea of your own.</p><button class="btn btn-secondary" data-action="reset-search">Clear filters</button></div>`;
+}
+function explorePage() {
+  return `${previewBanner()}<section class="hero"><div class="hero-copy"><p class="hero-kicker"><span class="status-dot"></span> CONSTRUCTIVE SOCIAL MEDIA</p><h1>Essential services.<br><em>Accountable power.</em></h1><p>When you cannot choose another network, your voice must still count. Explore natural monopolies, follow the money and consider a better way forward.</p><div class="hero-actions"><a class="btn btn-primary" href="#/focus">Explore the focus ${icon('arrow')}</a><a class="btn btn-quiet" href="#/money">Follow the money</a></div><p class="hero-note">Boring. Considered. Useful. Every voice belongs to a person.</p></div><div class="hero-art">${forumGraphic()}<span class="art-caption">Your perspective is part of the picture.</span></div></section>
+  <div class="trust-strip"><span>Real people. Clear reasoning. Room to disagree.</span><a class="text-link" href="#/real">Keeping it real ${icon('arrow')}</a></div><section id="ideas" aria-labelledby="ideas-title"><div class="section-head"><div><p class="eyebrow">CONSIDER THE CASE. QUESTION THE SYSTEM.</p><h2 id="ideas-title" class="section-heading">Ideas worth thinking about.</h2><p class="section-subtitle">Start with essential services, accountability and the choices we share.</p></div><span class="pill pill-muted" id="result-count">${filteredIdeas().length} ideas to explore</span></div><div class="explore-tools"><div class="filter-row" aria-label="Filter by topic">${TOPICS.map(t=>`<button class="filter-chip ${topic===t.id?'active':''}" data-action="topic" data-topic="${e(t.id)}" aria-pressed="${topic===t.id}">${icon(topicIcons[t.id])}${e(t.label)}</button>`).join('')}</div><div class="search-wrap">${icon('search','search-icon')}<input type="search" id="idea-search" aria-label="Search ideas" placeholder="Find an idea…" value="${e(query)}" autocomplete="off"></div></div><div id="idea-results" class="cards-grid" aria-live="polite">${exploreResults()}</div></section>
+  <section class="feature-grid" aria-label="Get to know OurVoice"><div class="trimarc-teaser"><div class="teaser-copy"><p class="eyebrow">MEET THE TRIMARC</p><h2>Say what you mean.<br>Show how far you’d go.</h2><p>Three markers make a belief clearer: how firmly you hold it, who it applies to and what you would do for it.</p><a class="text-link" href="#/trimarc">Try the TriMarc ${icon('arrow')}</a></div><div><div class="code-display" aria-label="Example code D A B"><span class="code-letter">D<small>Certainty</small></span><span class="code-letter">A<small>Scale</small></span><span class="code-letter">B<small>Enforcement</small></span></div><p class="teaser-note">“I’m vegetarian.”<br><strong>Convinced · Self · Advocate</strong><br><span>An example from the framework.</span></p></div></div><div class="getting-started"><p class="eyebrow">A MORE CONSIDERED CONVERSATION</p><h2>Make room for another view.</h2>${[['01','Explore the reasoning','Read the case, its counterpoint and the sources.'],['02','Place your response','Object, tolerate, accept, endorse or celebrate.'],['03','Keep thinking','Record why. Return to it. Change your mind.']].map(([n,t,d])=>`<div class="step"><span class="step-number">${n}</span><div class="step-body"><h3>${t}</h3><p>${d}</p></div></div>`).join('')}</div></section>`;
+}
+function sourceList(sources) {
+  return `<div class="source-list">${sources.map(s=>`<a class="source-item" href="${e(safeExternalUrl(s.url))}" target="_blank" rel="noopener noreferrer"><div><span class="source-publisher">${e(s.publisher)}</span><span class="source-title">${e(s.title)}</span>${s.description?`<p class="source-description">${e(s.description)}</p>`:''}</div>${icon('arrowUp')}</a>`).join('')}</div>`;
+}
+function receptionForm(idea) {
+  const saved = state.positions[idea.id];
+  return `<section class="panel" aria-labelledby="reception-heading"><p class="eyebrow">YOUR RECEPTION</p><h2 id="reception-heading">How do you receive this idea?</h2><p class="section-subtitle">This is your response to the statement. It stays separate from a TriMarc of your own belief.</p><form id="reception-form" data-id="${e(idea.id)}"><fieldset class="reception-fieldset"><legend class="sr-only">Choose your reception</legend><div class="reception-options">${POSITIONS.map(p=>`<label class="reception-option ${saved?.value===p.value?'selected':''}" data-value="${p.value}"><input type="radio" name="reception" value="${p.value}" ${saved?.value===p.value?'checked':''} required><span class="reception-value">${p.value}</span><span class="reception-label">${e(p.label)}</span></label>`).join('')}</div></fieldset><p id="reception-description" class="field-help" aria-live="polite">${saved?e(POSITIONS.find(p=>p.value===saved.value).description):'No position is assumed. Choose a response when you’re ready.'}</p><label class="field"><span class="field-label">What informs your response? <span class="text-muted">Optional</span></span><textarea name="reason" rows="4" maxlength="5000" placeholder="What matters most to you? What might change your mind?">${e(saved?.reason||'')}</textarea></label><div class="form-actions"><button class="btn btn-primary" type="submit">${icon('check')}${saved?'Update my reception':'Save my reception'}</button>${saved?`<button class="btn btn-quiet" type="button" data-action="remove-reception" data-id="${e(idea.id)}">Clear</button>`:''}</div></form>${saved?`<div class="legal-note">Saved ${dateLabel(saved.updatedAt)} <button class="inline-link" data-action="history" data-id="${e(idea.id)}">View my history ${icon('history')}</button></div>`:''}</section>`;
+}
+function detailPage(id) {
+  const idea = findIdea(id);
+  if (!idea) return missingPage();
+  const own = isOwn(id);
+  const belief = state.beliefs[id] || idea.trimarc;
+  const bookmarked = state.bookmarks.includes(id);
+  return `<a class="back-link" href="#/${own?'voice':'explore'}">${icon('back')} Back to ${own?'my voice':'ideas'}</a><div class="detail-layout"><article class="detail-main"><div class="detail-header">${topicBadge(idea.topic)}<p class="eyebrow">${own?'YOUR PERSONAL IDEA':'STARTER STATEMENT · AN INVITATION TO THINK'}</p><h1 class="detail-title">${e(idea.title)}</h1><p class="lede">${e(idea.summary)}</p><div class="action-group"><button class="btn btn-small btn-secondary" data-action="bookmark" data-id="${e(id)}" aria-pressed="${bookmarked}">${icon(bookmarked?'check':'bookmark')}${bookmarked?'In your reading list':'Save for later'}</button>${own?`<button class="btn btn-small btn-quiet" data-action="edit-idea" data-id="${e(id)}">${icon('edit')}Edit idea</button>`:''}</div></div><section class="prose"><h2>The reasoning</h2><p>${e(idea.rationale).replace(/\n/g,'<br>')}</p></section>${idea.counterpoint?`<section class="counterpoint"><p class="eyebrow">MAKE ROOM FOR ANOTHER VIEW</p><h2>A different perspective</h2><p>${e(idea.counterpoint).replace(/\n/g,'<br>')}</p></section>`:''}<section class="prose"><h2>A question to sit with</h2><p>${e(idea.question)}</p></section>${idea.sources.length?`<section><div class="section-head"><h2 class="section-heading">Read beyond the statement</h2></div>${sourceList(idea.sources)}<p class="legal-note">Sources provide context; they do not endorse this proposition. ${own?'You added this source.':`Links reviewed ${SOURCE_CHECKED}.`}</p></section>`:''}<div class="note">${icon('info')}<p>${own?'This is your private draft. It has not been published or shared.':'This is an original OurVoice starter statement, not a news report or a community submission. It is here to help you explore the app.'}</p></div></article><aside class="detail-aside">${receptionForm(idea)}<section class="panel panel-muted"><p class="eyebrow">YOUR OWN BELIEF</p><h2>Go a little deeper.</h2><p>Does this statement express a belief you hold? Use TriMarc to make your certainty, scope and limits clear.</p>${belief?`<div class="belief-summary"><strong class="code-large">${e(encodeTrimarc(belief))}</strong><p>${e(describeTrimarc(belief))}</p></div>`:''}<button class="btn btn-secondary" data-action="belief-builder" data-id="${e(id)}">${icon('trimarc')}${belief?'Edit my TriMarc':'Mark my own belief'}</button>${belief?`<button class="inline-link" data-action="remove-belief" data-id="${e(id)}">Remove this marker</button>`:''}<p class="legal-note">Reception and your own belief are separate. One is never inferred from the other.</p></section><p class="legal-note">${icon('lock')} Saved on this device. Your responses are not a public poll.</p></aside></div>`;
+}
+function perspectivesPage() {
+  return `${pageHeading('LOOK A LITTLE WIDER','Understanding starts<br>with another perspective.','Follow the evidence, consider the trade-offs and ask what a different view might help you see.')}<div class="note">${icon('perspectives')}<p><strong>A reading room, ready to explore.</strong> These curated source packs are the starting point. A live news feed is not connected in this version.</p></div><div class="reading-grid">${READING_PACKS.map((pack,index)=>`<article class="reading-card"><div class="card-top">${topicBadge(pack.topic)}<span class="reading-number">0${index+1}</span></div><h2>${e(pack.title)}</h2><p>${e(pack.summary)}</p><h3>Questions worth asking</h3><ul class="question-list">${pack.questions.map(q=>`<li>${e(q)}</li>`).join('')}</ul>${sourceList(pack.sources)}<button class="text-link" data-action="explore-topic" data-topic="${e(pack.topic)}">Explore related ideas ${icon('arrow')}</button></article>`).join('')}</div><section class="panel"><div class="section-head"><div><p class="eyebrow">LOOK ACROSS THE NEWS</p><h2 class="section-heading">Open a different window.</h2><p class="section-subtitle">A small publisher directory. These links are unranked and do not imply endorsement.</p></div></div><div class="publisher-list">${PUBLISHERS.map(p=>`<a class="publisher-link" href="${e(p.url)}" target="_blank" rel="noopener noreferrer"><strong>${e(p.name)}</strong><span>${e(p.description)}</span>${icon('arrowUp')}</a>`).join('')}</div><p class="legal-note">Publisher websites may require a subscription. OurVoice does not reproduce their articles or assign them ideological labels.</p></section><div class="principle-grid">${[['Separate claim from evidence','What is being asserted, and what actually supports it?'],['Understand the strongest counterpoint','Would someone who holds that view recognise your description of it?'],['Keep a question open','Which uncertainty could change your position?']].map(([t,d])=>`<div class="principle"><span>${icon('perspectives')}</span><h3>${t}</h3><p>${d}</p></div>`).join('')}</div>`;
+}
+function powerPage() {
+  const role = POWER_ROLES.find(r=>r.id===powerRole)||POWER_ROLES[0];
+  return `<div class="tab-row"><a class="tab active" href="#/power" aria-current="page">Responsibilities</a><a class="tab" href="#/money">Money flows</a></div>${pageHeading('FOLLOW THE RESPONSIBILITY','Who holds the power?','Understand who decides, who pays and who can be held to account. Start with a role, then follow the source.')}<div class="note">${icon('globe')}<p><strong>A guide to UK institutions.</strong> Responsibilities vary across the four nations and between local areas. Each role below states its scope.</p></div><div class="power-layout"><div class="power-grid" role="group" aria-label="Choose an institution">${POWER_ROLES.map((r,i)=>`<button class="power-role ${powerRole===r.id?'active':''}" data-action="power-role" data-id="${e(r.id)}" aria-pressed="${powerRole===r.id}"><span class="power-number">0${i+1}</span><span><strong>${e(r.title)}</strong><small>${e(r.scope)}</small></span>${icon('chevron')}</button>`).join('')}</div><section class="power-detail panel" aria-live="polite"><p class="eyebrow">${e(role.scope)}</p><h2>${e(role.title)}</h2><p class="lede">${e(role.summary)}</p><div class="power-fields">${[['decides','Decisions & responsibilities','power'],['funding','Where the funding comes from','energy'],['accountability','Who holds it to account','voice']].map(([key,label,ico])=>`<div class="power-field"><h3>${icon(ico)}${label}</h3><p>${e(role[key])}</p></div>`).join('')}</div>${sourceList(role.sources)}</section></div><section class="panel panel-muted"><p class="eyebrow">A PRINCIPLE TO EXPLORE</p><h2>As close as possible. As wide as necessary.</h2><p>Subsidiarity asks whether a decision can be handled well at a smaller level, and when a wider level is needed. Local knowledge, shared resources, rights and effects on neighbours all belong in that conversation.</p><a class="text-link" href="#/idea/democracy-closest-level">Explore this statement ${icon('arrow')}</a></section><p class="legal-note">This is a simplified civic guide with primary sources, not a live directory of officeholders. Source review: ${SOURCE_CHECKED}.</p>`;
+}
+function trimarcPage() {
+  let code = '';
+  try { code = encodeTrimarc(tri); } catch {}
+  const needsConsent = ['D','E'].includes(tri.enforcement);
+  const target = triTarget ? findIdea(triTarget) : null;
+  const axes = [['force','01','Force','How firmly do you hold this belief?','Force here means certainty, not physical force.'],['scale','02','Scale','Who does the claim apply to?','Choose the unit your claim addresses.'],['enforcement','03','Enforcement','How far would you go for it?','Certainty and willingness to enforce can differ.']];
+  return `${pageHeading('THE TRIMARC','Say what you mean.<br>Show how far you’d go.','A shared language for your own beliefs. Mark your certainty, the scope of your claim and what you would do in its service.',`<a class="btn btn-secondary" href="./assets/TriMarc-of-Political-and-Social-Discourse.pdf" target="_blank" rel="noopener">${icon('perspectives')}Read the framework</a>`)}${target?`<div class="note"><span>${icon('voice')}</span><p><strong>Your own belief:</strong> ${e(target.title)}<br>Use this only if the statement expresses a belief you hold. Your reception remains separate.</p></div>`:''}<section class="trimarc-builder" aria-label="Build a TriMarc code"><div class="axis-grid">${axes.map(([key,n,label,q,hint])=>`<fieldset class="axis"><legend><span class="eyebrow">${n} · ${label.toUpperCase()}</span><span class="axis-title">${q}</span></legend><p class="axis-help">${hint}</p><div class="axis-options">${TRIMARC_AXES[key].map(option=>`${key==='enforcement'&&option.value==='C'?'<div class="coercion-line">The framework’s coercion line</div>':''}<label class="axis-option ${tri[key]===option.value?'selected':''}"><input type="radio" name="axis-${key}" data-axis="${key}" value="${option.value}" ${tri[key]===option.value?'checked':''}><span class="axis-letter">${option.value}</span><span><strong class="axis-label">${e(option.label)}</strong><small>${e(option.description)}</small></span></label>`).join('')}</div></fieldset>`).join('')}</div>${needsConsent?`<fieldset class="consent-panel"><legend class="axis-title">04 · Your consent qualifier</legend><p>At enforcement D or E, choose the level of support you believe should be needed before your claim binds people.</p><div class="consent-grid">${CONSENT_OPTIONS.map(o=>`<label class="consent-option ${tri.consent===o.value?'selected':''}"><input type="radio" name="consent" value="${o.value}" ${tri.consent===o.value?'checked':''}><strong>${o.value}</strong><span>${e(o.label)}</span></label>`).join('')}</div><p class="field-help">This is your preferred threshold. It is not a measured vote, a legal permission or a claim of public consent.</p></fieldset>`:''}<div class="code-result" aria-live="polite"><div><p class="eyebrow">${triExample?'EXAMPLE CODE':'YOUR MARKERS'}</p><div class="code-large">${e(code || `${tri.force||'·'}${tri.scale||'·'}${tri.enforcement||'·'}${needsConsent?'?':''}`)}</div></div><div class="code-explanation"><p>${code?e(describeTrimarc(tri)):'Choose each marker to see the meaning of your code. No position is selected for you.'}</p>${code&&tri.enforcement==='C'?'<p class="field-help">Social pressure crosses the framework’s coercion line. The consent digit is required only at D or E.</p>':''}<div class="code-controls"><button class="btn btn-secondary" data-action="copy-code" ${!code?'disabled':''}>${icon('copy')}Copy code & meaning</button>${target?`<button class="btn btn-primary" data-action="save-belief" data-id="${e(target.id)}" ${!code?'disabled':''}>${icon('check')}Save my TriMarc</button>`:''}<button class="btn btn-quiet" data-action="clear-code">Reset</button></div>${!target?'<p class="legal-note">This builder is a private working space. Open a statement and choose “Mark my own belief” to save a code against it.</p>':''}</div></div></section><section class="two-col"><div class="panel decoder"><p class="eyebrow">READ A CODE</p><h2>What does it mean?</h2><p>Try DAB, EED5, or any valid TriMarc.</p><form id="decode-form"><label class="field"><span class="field-label">TriMarc code</span><input name="code" maxlength="4" placeholder="e.g. DAB" autocomplete="off" autocapitalize="characters" pattern="[A-Ea-e]{3}[0-5]?" required></label><button type="submit" class="btn btn-secondary">Decode ${icon('arrow')}</button><p id="decode-error" class="field-error" role="alert"></p></form></div><div class="panel panel-muted"><p class="eyebrow">TWO DIFFERENT LADDERS</p><h2>Your belief. Your room for others.</h2><p>TriMarc describes a belief you hold. <strong>Reception</strong> — object, tolerate, accept, endorse, celebrate — describes how you respond to someone else’s belief. Reception never enters a TriMarc code.</p><p>You can be certain about your own view and still stop at advocacy. No agreement is required to make room for a different view.</p></div></section><section><div class="section-head"><div><p class="eyebrow">EXAMPLES FROM THE FRAMEWORK</p><h2 class="section-heading">Similar words. Different settings.</h2></div></div><div class="example-grid">${[['DAB','“I’m vegetarian.”','Convinced · Self · Advocate'],['EEE0','“Meat should be banned.”','Certain · Polity · Compel · Any support'],['DEB','“Reception is good.”','Convinced · Polity · Advocate']].map(([c,t,d])=>`<button class="example-card" data-action="example-code" data-code="${c}"><span class="code-large">${c}</span><strong>${t}</strong><span>${d}</span><span class="text-link">Explore this example ${icon('arrow')}</span></button>`).join('')}</div><p class="legal-note">Examples express the settings assigned by the supplied framework; the app does not infer a code from wording alone. TriMarc is a proposed language for discussion, not an official psychological assessment.</p></section>`;
+}
+function journalRow(idea,mode) {
+  if (!idea) return '';
+  const pos = state.positions[idea.id];
+  const belief = state.beliefs[idea.id]||idea.trimarc;
+  return `<article class="journal-row"><div class="journal-info"><div class="card-top">${topicBadge(idea.topic)}${mode==='ideas'?'<span class="pill pill-muted">Private draft</span>':''}</div><h3><a href="#/idea/${encodeURIComponent(idea.id)}">${e(idea.title)}</a></h3>${mode==='positions'&&pos?`<p><span class="saved-position" data-value="${pos.value}">${e(positionLabel(pos.value))}</span><span class="text-muted"> · ${dateLabel(pos.updatedAt)}</span></p>${pos.reason?`<p class="journal-reason">${e(pos.reason)}</p>`:''}`:''}${belief?`<p class="belief-summary">Your own belief <strong>${e(encodeTrimarc(belief))}</strong> · ${e(describeTrimarc(belief))}</p>`:''}</div><div class="journal-actions">${mode==='positions'?`<button class="icon-btn" data-action="history" data-id="${e(idea.id)}" aria-label="History for ${e(idea.title)}">${icon('history')}</button>`:''}${mode==='ideas'?`<button class="icon-btn" data-action="edit-idea" data-id="${e(idea.id)}" aria-label="Edit ${e(idea.title)}">${icon('edit')}</button><button class="icon-btn" data-action="confirm-delete-idea" data-id="${e(idea.id)}" aria-label="Delete ${e(idea.title)}">${icon('trash')}</button>`:''}${mode==='bookmarks'?`<button class="icon-btn bookmark-btn saved" data-action="bookmark" data-id="${e(idea.id)}" aria-label="Remove ${e(idea.title)} from reading list">${icon('bookmark')}</button>`:''}<a class="icon-btn" href="#/idea/${encodeURIComponent(idea.id)}" aria-label="Open ${e(idea.title)}">${icon('arrow')}</a></div></article>`;
+}
+function voicePage() {
+  const recorded = Object.entries(state.positions).sort((a,b)=>Date.parse(b[1].updatedAt)-Date.parse(a[1].updatedAt));
+  let entries=[];
+  if (journalTab==='positions') entries=recorded.map(([id])=>findIdea(id)).filter(Boolean);
+  if (journalTab==='bookmarks') entries=state.bookmarks.map(findIdea).filter(Boolean);
+  if (journalTab==='ideas') entries=state.ideas.map(i=>findIdea(i.id));
+  if (journalTab==='beliefs') entries=Object.keys(state.beliefs).map(findIdea).filter(Boolean);
+  const empty={positions:['A starting point, not a fixed position.','Explore a statement and record how you receive it. Your reasoning and changes of mind will live here.'],bookmarks:['Keep an idea for another day.','Save statements with the bookmark button and return when you have more time to think.'],ideas:['What would you like us to think about?','Begin with one clear statement. Add your reasoning and the strongest counterpoint you can fairly describe.'],beliefs:['Make your own beliefs clearer.','Open an idea you hold and choose “Mark my own belief” to save your TriMarc.']}[journalTab];
+  return `${pageHeading('MY VOICE','Your thinking.<br>Room to grow.','A private journal of ideas, responses and the reasons behind them. Changing your mind is part of the work.',`<button class="btn btn-primary" data-action="new-idea">${icon('plus')}Add an idea</button>`)}${previewBanner()}<div class="journal-stats">${[[recorded.length,'receptions recorded'],[state.bookmarks.length,'ideas saved to read'],[state.ideas.length,'personal ideas'],[Object.keys(state.beliefs).length,'beliefs marked']].map(([n,t])=>`<div class="stat"><span class="stat-value">${n}</span><span class="stat-label">${t}</span></div>`).join('')}</div><div class="tab-row" role="group" aria-label="Your journal sections">${[['positions','My receptions'],['beliefs','My beliefs'],['bookmarks','Reading list'],['ideas','My ideas']].map(([id,label])=>`<button class="tab ${journalTab===id?'active':''}" data-action="journal-tab" data-tab="${id}" aria-pressed="${journalTab===id}">${label}</button>`).join('')}</div><div class="stack">${entries.length?entries.map(i=>journalRow(i,journalTab)).join(''):`<div class="empty-state"><div class="empty-icon">${icon(journalTab==='bookmarks'?'bookmark':'voice')}</div><h2>${empty[0]}</h2><p>${empty[1]}</p>${journalTab==='ideas'?'<button class="btn btn-primary" data-action="new-idea">Start an idea</button>':'<a class="btn btn-primary" href="#/explore">Explore the ideas</a>'}</div>`}</div><section class="panel portable-actions"><div><p class="eyebrow">YOUR WORDS BELONG TO YOU</p><h2>Keep a copy. Take it with you.</h2><p>Download your journal as a backup, or restore one on another device. Backups contain your views and reasoning; share them only if you choose.</p></div><div class="action-group"><button class="btn btn-secondary" data-action="export">${icon('download')}Export my data</button><button class="btn btn-secondary" data-action="import">${icon('upload')}Restore a backup</button><button class="btn btn-quiet" data-action="confirm-clear">Clear this device</button><input id="import-file" type="file" accept=".json,application/json" hidden></div></section><p class="legal-note">This journal uses this browser’s local storage. It will not automatically sync to another device, and clearing browser data can remove it. No views are sent to a server.</p>`;
+}
+function aboutPage(section) {
+  return `${pageHeading('WHY OURVOICE?','Constructive social media.','Boring, considered and useful. A place to develop ideas, understand differences and make shared expectations clearer.')}<blockquote class="mission-quote">“We don’t have to agree on everything<br>to build something better.”</blockquote><div class="about-grid"><section class="about-card"><p class="eyebrow">OUR PURPOSE</p><h2>A voice that can be understood.</h2><p>OurVoice aims to help people develop considered positions on social, economic and political questions — and help those with responsibility understand what people think, and why.</p><p>Our first focus is natural monopolies: the essential networks people rely on, where a simple change of supplier may not change the infrastructure serving them.</p><a class="text-link" href="#/focus">Explore the focus ${icon('arrow')}</a></section><section class="about-card"><p class="eyebrow">THE MOTIVATION</p><h2>Change deserves a conversation.</h2><p>The founder’s concern is that AI and other major changes could concentrate power while disrupting the ways people earn a living and influence decisions.</p><p>That is a reason to ask better questions, not a prediction treated as certainty. OurVoice makes room for different answers and for evidence that challenges the starting assumptions.</p></section><section class="about-card"><p class="eyebrow">FUNDING & INDEPENDENCE</p><h2>Keep the arrangements visible.</h2><p>This is a founder-led early project. There is no advertising or paid ranking in this preview.</p><p>Before a shared community launches, its funding, ownership, moderation responsibilities and any conflicts of interest should be published here. No detailed funding accounts have been supplied for this build.</p></section><section class="about-card"><p class="eyebrow">A CONSTRUCTIVE SPACE</p><h2>Challenge the idea. Respect the person.</h2><p>No rage bait, personal abuse or manufactured participation. Bring a clear claim, the reasons behind it and the strongest fair counterpoint. You are allowed to disagree — and to change your mind.</p><a class="text-link" href="#/real">Keeping it real ${icon('arrow')}</a></section></div><section class="panel panel-muted" id="privacy"><p class="eyebrow">PRIVACY & THE PREVIEW</p><h2>Your views stay with you.</h2><div class="two-col"><div><h3>What works now</h3><p>Explore sourced starter statements, record and revise your reception, mark your own beliefs with TriMarc, write private ideas, save reading items and export or restore a journal.</p><p>The app contains no analytics, advertising scripts or AI-generated participants. Your entries are held in this browser and are not uploaded.</p></div><div><h3>What is not connected yet</h3><p>There is no shared membership, public posting, live news aggregation, community vote or verified-person badge. The initial statements are editorial examples, not posts from real members.</p><p>Shared participation requires a separate data service, human verification, reporting, moderation and published community arrangements before it opens.</p></div></div><p class="legal-note">GitHub or another web host may process ordinary technical access logs. Links to external sources open those publishers’ websites under their own privacy policies. This app does not know who you are unless you put identifying information in your own draft.</p><div class="action-group"><a href="#/voice" class="btn btn-secondary">Manage my data ${icon('arrow')}</a><a href="#/real" class="btn btn-quiet">Community trust</a></div></section><section class="panel"><h2>A note on community results</h2><p>When shared participation becomes available, its results must say who took part, how many responses there were and how people were recruited. A self-selected discussion is not a representative opinion poll.</p><p>The five Reception choices remain separate categories. OurVoice will not turn them into an unexplained average or treat a high score as a measure of a person’s worth.</p></section>`;
+}
+function missingPage() {
+  return `<div class="empty-state"><div class="empty-icon">${icon('explore')}</div><h1>This idea isn’t here.</h1><p>A personal idea is available only on the device where it was saved, or after restoring its backup.</p><a class="btn btn-primary" href="#/explore">Explore the ideas ${icon('arrow')}</a></div>`;
+}
+function render(scroll=false) {
+  const {page,id}=route();
+  let content;
+  if (page==='explore') content=explorePage();
+  else if (page==='focus') content=renderFocusPage(id||'overview');
+  else if (page==='real') content=renderTrustPage();
+  else if (page==='money') content=renderMoneyPage(id||'');
+  else if (page==='idea') content=detailPage(id);
+  else if (page==='perspectives') content=perspectivesPage();
+  else if (page==='power') content=powerPage();
+  else if (page==='trimarc') content=trimarcPage();
+  else if (page==='voice') content=voicePage();
+  else if (page==='about') content=aboutPage(id);
+  else content=missingPage();
+  app.innerHTML=header(page)+`<main id="main" class="page-shell" tabindex="-1">${content}</main>`+footer();
+  const titles={explore:'Ideas worth considering',focus:'Natural monopolies',real:'Keeping it real',money:'Follow the money',idea:findIdea(id)?.title||'Idea',perspectives:'The reading room',power:'Who holds power?',trimarc:'The TriMarc',voice:'My voice',about:'Our purpose'};
+  document.title=`${titles[page]||'A space for considered ideas'} — OurVoice`;
+  if (scroll) { window.scrollTo({top:0,behavior:'instant'}); document.querySelector('#main').focus({preventScroll:true}); }
+  if (page==='about'&&id==='privacy'&&scroll) document.querySelector('#privacy')?.scrollIntoView();
+}
+function openModal(title,body,footer='') {
+  pendingImport = null;
+  if (modal.open) modal.close();
+  modal.innerHTML=`<div class="modal-header"><h2 id="modal-title">${e(title)}</h2><button class="icon-btn close-modal" data-action="close-modal" aria-label="Close dialog">${icon('close')}</button></div><div class="modal-body">${body}</div>${footer?`<div class="modal-footer">${footer}</div>`:''}`;
+  modal.setAttribute('aria-labelledby','modal-title');
+  modal.showModal();
+}
+function ideaEditor(id='') {
+  const idea=state.ideas.find(i=>i.id===id)||{};
+  openModal(id?'Develop your idea':'Start with one considered idea',`<p class="section-subtitle">A clear proposition. Your reasoning. Room for a fair counterpoint. This draft stays on your device.</p><form id="idea-form" data-id="${e(id)}" novalidate><label class="field"><span class="field-label">Your statement</span><input name="title" minlength="12" maxlength="180" required value="${e(idea.title||'')}" placeholder="One clear idea you want people to consider"><span class="field-help">12–180 characters. A claim someone can discuss, rather than a slogan.</span><span class="field-error" data-error="title"></span></label><label class="field"><span class="field-label">Topic</span><select name="topic">${TOPICS.filter(t=>t.id!=='all').map(t=>`<option value="${t.id}" ${idea.topic===t.id?'selected':''}>${e(t.label)}</option>`).join('')}</select></label><label class="field"><span class="field-label">Your reasoning</span><textarea name="rationale" rows="5" minlength="40" maxlength="5000" required placeholder="Why do you hold this view? What evidence or experience informs it?">${e(idea.rationale||'')}</textarea><span class="field-help">At least 40 characters. Separate what you know from what you infer.</span><span class="field-error" data-error="rationale"></span></label><label class="field"><span class="field-label">A fair counterpoint <span class="text-muted">Optional</span></span><textarea name="counterpoint" rows="3" maxlength="5000" placeholder="How might a thoughtful person disagree?">${e(idea.counterpoint||'')}</textarea><span class="field-error" data-error="counterpoint"></span></label><div class="form-grid"><label class="field"><span class="field-label">Source title <span class="text-muted">Optional</span></span><input name="sourceTitle" maxlength="180" value="${e(idea.sourceTitle||'')}" placeholder="Name of the source"><span class="field-error" data-error="sourceTitle"></span></label><label class="field"><span class="field-label">Source link <span class="text-muted">Optional</span></span><input type="url" name="sourceUrl" maxlength="2048" value="${e(idea.sourceUrl||'')}" placeholder="https://"><span class="field-error" data-error="sourceUrl"></span></label></div><label class="check-row"><input type="checkbox" name="considered" required><span>I am making a considered contribution and addressing ideas respectfully.</span></label><span class="field-error" data-error="considered"></span><p class="field-error" id="idea-error" role="alert"></p><div class="form-actions"><button type="submit" class="btn btn-primary">${icon('check')}${id?'Save changes':'Save my private idea'}</button><button type="button" class="btn btn-quiet" data-action="close-modal">Cancel</button></div><p class="legal-note">No public posting happens here. You can add your TriMarc after saving.</p></form>`);
+  modal.querySelector('[name="title"]').focus();
+}
+function showHistory(id) {
+  const idea=findIdea(id), saved=state.positions[id];
+  if (!idea||!saved) return;
+  const entries=[...saved.history,{value:saved.value,reason:saved.reason,updatedAt:saved.updatedAt}].reverse();
+  openModal('How your thinking has developed',`<p class="lede">${e(idea.title)}</p><ol class="history-list">${entries.map((entry,i)=>`<li class="history-entry"><span class="timeline-dot" aria-hidden="true"></span><div><span class="saved-position" data-value="${entry.value}">${e(positionLabel(entry.value))}</span>${i===0?' <span class="pill pill-muted">Current</span>':''}<p class="field-help">${dateLabel(entry.updatedAt)} · ${timeLabel(entry.updatedAt)}</p><p>${entry.reason?e(entry.reason):'<span class="text-muted">No reasoning recorded at this point.</span>'}</p></div></li>`).join('')}</ol><p class="legal-note">Up to 30 earlier entries are retained for each statement. The history records changes to your reception and reasoning.</p>`);
+}
+function download(name,content,type='application/json') {
+  const url=URL.createObjectURL(new Blob([content],{type}));
+  const a=document.createElement('a'); a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); toast('Copied to your clipboard.'); }
+  catch { openModal('Copy this text',`<label class="field"><span class="field-label">Select and copy</span><textarea rows="6" readonly>${e(text)}</textarea></label>`); const box=modal.querySelector('textarea');box.focus();box.select(); }
+}
+const MEETUP_GUIDE=`# OurVoice — Keeping it real\n\n## A first constructive conversation (45 minutes)\n\nChoose an accessible public venue. Make attendance optional. Tell people what the meeting is for and who is hosting. Do not publish anyone’s name, photograph, contact details or views without their permission. Offer another way to contribute for people who cannot attend.\n\n### Ground rules\nEvery voice belongs to a person. No personal attacks or rage bait. Disagree with ideas respectfully. Distinguish facts, interpretation and uncertainty. Nobody has to disclose their legal name publicly, agree, vote or speak. Changing your mind is welcome.\n\n### 0–5 minutes: Welcome\nExplain the purpose, access arrangements, privacy and ground rules. Choose a facilitator and note-taker with the group’s agreement.\n\n### 5–15 minutes: One statement and its evidence\nUse one clear proposition about an essential service or natural monopoly. Read the reasoning and sources. Name what remains uncertain.\n\n### 15–30 minutes: Different perspectives\nGive people equal space to speak or pass. Ask each person to describe a fair counterpoint. Avoid attributing motives.\n\n### 30–40 minutes: Shared questions\nWhat can we agree needs answering? Who operates the system, who regulates it and who answers publicly? What evidence should we seek next?\n\n### 40–45 minutes: Private reflection\nInvite people to record a reception or TriMarc privately if they wish. Agree whether any anonymised summary may be shared and what the next useful step is.\n\n## After the conversation\nRecord questions and sources rather than claiming a representative vote. Obtain agreement before sharing a summary. Do not create public attendance lists. A meetup is a way to build trust, not a guarantee of another person’s identity or intentions.\n\nOurVoice v0.1 is a personal preview. This guide does not book a venue, invite participants or create an event.\n`;
+async function handleAction(event) {
+  const control=event.target.closest('[data-action]');
+  if (!control || control.disabled) return;
+  const {action,id,code:codeValue}=control.dataset;
+  event.preventDefault();
+  try {
+    if (action==='new-idea') ideaEditor();
+    else if (action==='edit-idea') ideaEditor(id);
+    else if (action==='close-modal') modal.close();
+    else if (action==='scroll-ideas') document.querySelector('#ideas')?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+    else if (action==='bookmark') { const saved=!state.bookmarks.includes(id);persist(toggleBookmark(state,id),saved?'Added to your reading list.':'Removed from your reading list.');render(); }
+    else if (action==='topic') {topic=control.dataset.topic;render(); document.querySelector(`[data-action="topic"][data-topic="${topic}"]`)?.focus({preventScroll:true});}
+    else if (action==='explore-topic') {topic=control.dataset.topic;query='';navigate('#/explore');}
+    else if (action==='reset-search') {topic='all';query='';render();document.querySelector('#idea-search')?.focus({preventScroll:true});}
+    else if (action==='journal-tab') {journalTab=control.dataset.tab;render();document.querySelector(`[data-tab="${journalTab}"]`)?.focus({preventScroll:true});}
+    else if (action==='power-role') {powerRole=id;render();document.querySelector(`[data-action="power-role"][data-id="${id}"]`)?.focus({preventScroll:true});}
+    else if (action==='money-node') navigate(id?`#/money/${encodeURIComponent(id)}`:'#/money');
+    else if (action==='history') showHistory(id);
+    else if (action==='remove-reception') {persist(removePosition(state,id),'Your reception was cleared.');render();}
+    else if (action==='remove-belief') {
+      let next=removeBelief(state,id);
+      if (isOwn(id)) next=updateIdea(next,id,{trimarc:null});
+      persist(next,'Your TriMarc marker was removed.');render();
+    }
+    else if (action==='belief-builder') {triTarget=id;tri={force:null,scale:null,enforcement:null,consent:null,...(state.beliefs[id]||findIdea(id)?.trimarc||{})};triExample=false;navigate(`#/trimarc/${encodeURIComponent(id)}`);}
+    else if (action==='example-code') {tri=decodeTrimarc(codeValue);triExample=true;render();document.querySelector('.trimarc-builder')?.scrollIntoView({block:'start'});}
+    else if (action==='clear-code') {tri={force:null,scale:null,enforcement:null,consent:null};triExample=false;render();}
+    else if (action==='copy-code') {await copyText(`${encodeTrimarc(tri)} — ${describeTrimarc(tri)}`);}
+    else if (action==='save-belief') {
+      const settings=normaliseTrimarc(tri);
+      let next=setBelief(state,id,settings);
+      if (isOwn(id)) next=updateIdea(next,id,{trimarc:settings});
+      persist(next,'Your TriMarc was saved separately from your reception.');
+      navigate(`#/idea/${encodeURIComponent(id)}`);
+    }
+    else if (action==='export') {download('OurVoice-my-journal.json',exportState(state));toast('Your journal backup is ready.');}
+    else if (action==='import') document.querySelector('#import-file').click();
+    else if (action==='restore-confirm') {
+      if (!pendingImport) return;
+      const before=exportState(state);
+      download('OurVoice-before-restore.json',before);
+      const next=pendingImport;pendingImport=null;
+      tri={force:null,scale:null,enforcement:null,consent:null};triTarget='';triExample=false;persist(next,'Your journal was restored. A backup of the previous journal was also downloaded.');modal.close();render();
+    }
+    else if (action==='confirm-delete-idea') {
+      const idea=findIdea(id);if(!idea)return;
+      openModal('Remove this private idea?',`<p>${e(idea.title)}</p><p>This will also remove the reception, history and belief marker associated with this idea from this device.</p>`,`<button class="btn btn-secondary" data-action="close-modal">Keep idea</button><button class="btn btn-danger" data-action="delete-idea" data-id="${e(id)}">Remove idea</button>`);
+    }
+    else if (action==='delete-idea') {persist(deleteIdea(state,id),'Your private idea was removed.');modal.close();render();}
+    else if (action==='confirm-clear') {
+      openModal('Clear your journal from this device?',`<p>This removes your saved receptions, reasoning, beliefs, reading list and personal ideas from this browser.</p><p>You can export a backup first. The app’s starter statements will remain.</p>`,`<button class="btn btn-secondary" data-action="export">${icon('download')}Export a backup</button><button class="btn btn-quiet" data-action="close-modal">Cancel</button><button class="btn btn-danger" data-action="clear-all">Clear this device</button>`);
+    }
+    else if (action==='clear-all') {tri={force:null,scale:null,enforcement:null,consent:null};triTarget='';triExample=false;persist(createEmptyState(),'Your journal was cleared from this device.');modal.close();render();}
+    else if (action==='meetup-guide') {download('OurVoice-first-meetup-guide.md',MEETUP_GUIDE,'text/markdown;charset=utf-8');toast('Your meet-up guide is ready. No event has been scheduled.');}
+  } catch(error) {toast(error.message||'That change could not be completed. Please try again.');}
+}
+app.addEventListener('click',handleAction);
+modal.addEventListener('click',handleAction);
+modal.addEventListener('click',event=>{if(event.target===modal){const rect=modal.getBoundingClientRect();if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)modal.close();}});
+modal.addEventListener('close',()=>{if(!modal.open)pendingImport=null;});
+document.querySelector('.skip-link').addEventListener('click',event=>{event.preventDefault();document.querySelector('#main')?.focus();});
+app.addEventListener('input',event=>{
+  if(event.target.id==='idea-search') {query=event.target.value;document.querySelector('#idea-results').innerHTML=exploreResults();document.querySelector('#result-count').textContent=`${filteredIdeas().length} ideas to explore`;}
+});
+app.addEventListener('change',async event=>{
+  const input=event.target;
+  if(input.name==='reception') {
+    const value=Number(input.value);
+    for(const label of document.querySelectorAll('.reception-option')) label.classList.toggle('selected',Number(label.dataset.value)===value);
+    document.querySelector('#reception-description').textContent=POSITIONS.find(p=>p.value===value).description;
+  }
+  if(input.dataset.axis) {
+    const axis=input.dataset.axis;
+    tri={...tri,[axis]:input.value};triExample=false;
+    if(axis==='enforcement'&&!['D','E'].includes(input.value)) tri.consent=null;
+    render();document.querySelector(`[name="axis-${axis}"][value="${input.value}"]`)?.focus({preventScroll:true});
+  }
+  if(input.name==='consent') {tri={...tri,consent:Number(input.value)};triExample=false;render();document.querySelector(`[name="consent"][value="${input.value}"]`)?.focus({preventScroll:true});}
+  if(input.id==='import-file') {
+    const file=input.files?.[0];if(!file)return;
+    try {
+      if(file.size>2_000_000) throw new Error('This backup is too large. Choose an OurVoice JSON file smaller than 2 MB.');
+      const next=importState(await file.text());
+      openModal('Restore this journal?',`<p>The backup contains <strong>${Object.keys(next.positions).length} receptions</strong>, <strong>${Object.keys(next.beliefs).length} belief markers</strong>, <strong>${next.bookmarks.length} reading items</strong> and <strong>${next.ideas.length} personal ideas</strong>.</p><p>Restoring replaces the journal on this device. A backup of your current journal will be downloaded first.</p>`,`<button class="btn btn-secondary" data-action="close-modal">Cancel</button><button class="btn btn-primary" data-action="restore-confirm">Restore journal</button>`);
+      pendingImport=next;
+    } catch(error) {toast(error.message||'That file could not be restored.');}
+    input.value='';
+  }
+});
+async function handleSubmit(event) {
+  event.preventDefault();
+  const form=event.target;
+  try {
+    const data=new FormData(form);
+    if(form.id==='reception-form') {
+      const raw=data.get('reception');
+      if(raw===null) {toast('Choose a reception before saving.');return;}
+      persist(setPosition(state,form.dataset.id,Number(raw),String(data.get('reason')||'')),'Your reception and reasoning were saved.');render();
+    }
+    if(form.id==='decode-form') {
+      try {tri=decodeTrimarc(String(data.get('code')||''));triExample=true;render();document.querySelector('.trimarc-builder').scrollIntoView({block:'start'});}
+      catch(error) {document.querySelector('#decode-error').textContent=error.message;}
+    }
+    if(form.id==='idea-form') {
+      const values=Object.fromEntries(data.entries());
+      const validation=validateIdea(values);
+      if(!data.has('considered')) {validation.valid=false;validation.errors.considered='Please confirm you are making a considered contribution.';}
+      for(const element of form.querySelectorAll('[data-error]')) element.textContent=validation.errors[element.dataset.error]||'';
+      if(!validation.valid) {form.querySelector('#idea-error').textContent='Please check the highlighted fields.';form.querySelector(`[name="${Object.keys(validation.errors)[0]}"]`)?.focus();return;}
+      const editedId=form.dataset.id;
+      const next=editedId?updateIdea(state,editedId,values):addIdea(state,values);
+      const id=editedId||next.ideas[0].id;
+      persist(next,editedId?'Your idea was updated.':'Your idea was saved privately on this device.');modal.close();navigate(`#/idea/${encodeURIComponent(id)}`);
+    }
+  } catch(error) {const errorElement=form.querySelector('[role="alert"]');if(errorElement)errorElement.textContent=error.message;else toast(error.message);}
+}
+app.addEventListener('submit',handleSubmit);
+modal.addEventListener('submit',handleSubmit);
+window.addEventListener('hashchange',()=>{
+  const current=route();
+  if(current.page==='trimarc'&&current.id!==triTarget) {
+    triTarget=current.id;
+    tri={force:null,scale:null,enforcement:null,consent:null,...(state.beliefs[current.id]||findIdea(current.id)?.trimarc||{})};
+    triExample=false;
+  }
+  if(current.page!=='trimarc') triTarget='';
+  if(modal.open)modal.close();
+  render(true);
+});
+window.addEventListener('storage',event=>{if(event.key===STORAGE_KEY){state=loadState();render();toast('Your journal was updated in another tab.');}});
+const first=route();
+if(first.page==='trimarc'&&first.id){triTarget=first.id;tri={...tri,...(state.beliefs[first.id]||findIdea(first.id)?.trimarc||{})};}
+render();
