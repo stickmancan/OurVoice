@@ -6,6 +6,7 @@ OurVoice is an early, working web app for exploring ideas about essential servic
 
 - **Notebook and guide:** https://stickmancan.github.io/OurVoice/
 - **Community owner preview:** https://ourvoice-community.stickmancan.chatgpt.site (owner access only; public membership is not open)
+- **Community TriMarc guide:** https://ourvoice-community.stickmancan.chatgpt.site/#/trimarc
 - **Repository:** https://github.com/stickmancan/OurVoice
 - **Version:** 0.1.0, 21 December 2026
 
@@ -21,6 +22,7 @@ OurVoice is an early, working web app for exploring ideas about essential servic
 - Saves private ideas, reading lists, receptions and beliefs in the current browser. Supports JSON backup and restore with validation and a pre-restore backup.
 - Explains the real-people-only principle, civil conduct, membership introductions, human review and optional real-world meet-ups. Includes a downloadable 45-minute meet-up guide.
 - Provides a `#/community` gateway to the separate shared service, clearly labelled as an owner preview. No notebook data is transferred automatically.
+- Gives TriMarc a prominent introduction in the Community gateway. The shared app includes its own guided builder and plain-language explanations of authors' markers.
 - Offers responsive layouts, keyboard controls, visible focus, reduced-motion support, native dialogs and print styles.
 
 ## Notebook and community scope

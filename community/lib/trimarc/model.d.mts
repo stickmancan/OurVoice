@@ -1,0 +1,11 @@
+export type TrimarcLetter = 'A' | 'B' | 'C' | 'D' | 'E';
+export type TrimarcConsent = 0 | 1 | 2 | 3 | 4 | 5;
+export type TrimarcAxis = 'force' | 'scale' | 'enforcement';
+export type TrimarcSettings = { force: TrimarcLetter; scale: TrimarcLetter; enforcement: TrimarcLetter; consent: TrimarcConsent | null };
+export type TrimarcOption<T> = Readonly<{ value: T; label: string; description: string }>;
+export const TRIMARC_AXES: Readonly<Record<TrimarcAxis, readonly TrimarcOption<TrimarcLetter>[]>>;
+export const CONSENT_OPTIONS: readonly TrimarcOption<TrimarcConsent>[];
+export function normaliseTrimarc(input: unknown): TrimarcSettings;
+export function encodeTrimarc(input: unknown): string;
+export function decodeTrimarc(input: unknown): TrimarcSettings;
+export function describeTrimarc(input: unknown): string;

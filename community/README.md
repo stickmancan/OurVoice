@@ -21,6 +21,14 @@ Sites requires an explicit audience decision before changing the newly registere
 
 Sign-in establishes an account identity. It does not establish that a person has completed an introduction. Software is not allowed to act as a member, and the app does not certify that any verification process is infallible.
 
+## TriMarc
+
+TriMarc is a main navigation destination at `#/trimarc`, with a prominent introduction on the conversation page. The native guide explains the founder's three independent markers in order: **Force (certainty), Scale, Enforcement**. It links to the original PDF and provides a guided builder and plain-language code readings.
+
+The statement form uses the same guided controls. They start unselected and remain optional. Enforcement D/E requires an explicit consent digit, including a valid zero; changing to A/B/C clears it. A completed code is included only in the statement the member explicitly submits for review. The guide itself does not save a belief or upload the separate notebook.
+
+`lib/trimarc/model.mjs` preserves the notebook's canonical `trimarc.js` model. Keep both copies aligned with the founder-supplied framework. The regression tests cover all 375 valid codes and incomplete draft transitions. Reception is always separate and is never inferred from a TriMarc.
+
 ## Identity and authority
 
 Hosted identity comes from Sites. The production application does not implement its own OAuth flow, passwords or tokens. Every write and private read is authorised on the server.
