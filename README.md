@@ -4,7 +4,8 @@
 
 OurVoice is an early, working web app for exploring ideas about essential services, natural monopolies and public accountability. It combines considered statements, a separate reception ladder, the founder's TriMarc framework, sourced explanations and interactive money flows.
 
-- **Live app:** https://stickmancan.github.io/OurVoice/
+- **Notebook and guide:** https://stickmancan.github.io/OurVoice/
+- **Community owner preview:** https://ourvoice-community.stickmancan.chatgpt.site (owner access only; public membership is not open)
 - **Repository:** https://github.com/stickmancan/OurVoice
 - **Version:** 0.1.0, 21 December 2026
 
@@ -18,16 +19,19 @@ OurVoice is an early, working web app for exploring ideas about essential servic
 - Builds and decodes all 375 valid TriMarc combinations. Enforcement D/E requires an explicit consent digit; A/B/C use three letters.
 - Provides a proportional, selectable four-stage Sankey diagram with an accessible table. The £100 model is explicitly illustrative, balances at every stage and never claims to be an official budget.
 - Saves private ideas, reading lists, receptions and beliefs in the current browser. Supports JSON backup and restore with validation and a pre-restore backup.
-- Explains the real-people-only principle, civil conduct, future community safeguards and optional real-world meet-ups. Includes a downloadable 45-minute meet-up guide.
+- Explains the real-people-only principle, civil conduct, membership introductions, human review and optional real-world meet-ups. Includes a downloadable 45-minute meet-up guide.
+- Provides a `#/community` gateway to the separate shared service, clearly labelled as an owner preview. No notebook data is transferred automatically.
 - Offers responsive layouts, keyboard controls, visible focus, reduced-motion support, native dialogs and print styles.
 
-## Honest scope
+## Notebook and community scope
 
-This is a **personal working preview**, not a launched shared social network. There is no shared membership, public posting, remote database, live news feed, community vote or verified-human badge. There are no artificial members or simulated activity counters. All initial statements are labelled examples.
+This GitHub project provides the **private notebook and sourced guide**. It also links to a separate community service that is currently restricted to an **owner preview**. Public membership has not opened. A successful static build or a link to the service does not change that access restriction.
 
-Journal entries remain in this browser. They do not automatically sync across devices and can be lost if browser data is cleared. Export a backup when needed. The application makes no analytics requests and sends no journal contents to a server; the web host may retain ordinary access logs. External source links open the publishers' sites.
+Notebook entries remain in this browser. They do not automatically sync across devices, upload to Community or become public submissions. Clearing browser data can remove them; keep an export when needed. The notebook makes no analytics requests. Hosts may retain ordinary access logs, and external source links open the publishers' sites.
 
-A shared community requires human verification, moderation/reporting/appeals, privacy arrangements and a separate persistent data service before it opens. “People only” is the participation rule; the preview does not falsely certify an operational bot-detection system.
+The shared pilot is being checked for sign-in, membership introductions, human approval, contribution review before publication, opt-in aggregate Reception, reports, reconsideration requests and meet-up proposals. Jim Mitchell is the initial sole moderator; an independent appeal is not promised. Sign-in identifies an account, not a verified human. “People only” is a participation rule, not a guarantee of infallible bot exclusion.
+
+At wider launch, approved contributions are intended to be publicly readable, with participation limited to approved members. No artificial members, fabricated conversations or simulated activity are used. The notebook's starter statements remain labelled examples. See [pilot boundaries and moderation](docs/community-launch.md).
 
 ## Run locally
 
@@ -53,19 +57,21 @@ If an attachment or file viewer only shows the opening screen, select **Open the
 
 GitHub Pages is configured to use GitHub Actions. A push to `main` runs the tests, builds the app, uploads the static artifact and deploys it. No API keys are required. Hash routing and relative asset paths support `/OurVoice/` as a project site.
 
+The Community service is deployed separately. This static repository does not contain its database or sign-in service, and publishing a notebook update does not open community access. Keep the owner preview restricted until the owner chooses the wider launch audience.
+
 See [deployment instructions](docs/deployment.md).
 
 ## Main files
 
 | File | Purpose |
 |---|---|
-| `app.js` | Views, hash routing, forms and interactions |
+| `app.js` | Views, hash routing, private forms and the Community gateway |
 | `model.js` | Validated private journal state, history and backup/restore |
 | `trimarc.js` | Faithful TriMarc notation, validation and decoding |
 | `data.js` | Original starter statements, reading packs and civic map |
 | `natural.js` | Natural-monopoly focus with primary-source references |
 | `money.js`, `money.css` | Balanced illustrative Sankey and accessible data table |
-| `trust.js` | Keeping it real, constructive conduct and meet-up principles |
+| `trust.js` | Keeping it real, notebook/pilot boundaries and meet-up principles |
 | `styles.css`, `icons.js` | Responsive visual system and original vector graphics |
 | `assets/TriMarc-of-Political-and-Social-Discourse.pdf` | Founder-supplied two-page framework |
 | `scripts/build.mjs`, `scripts/serve.mjs` | Dependency-free build and development server |

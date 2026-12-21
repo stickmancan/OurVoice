@@ -1,6 +1,8 @@
 # Deploying OurVoice
 
-OurVoice is a dependency-free static web app. GitHub Pages can publish the interface and its source material. Personal views remain in the current browser; this release does not provide shared accounts, a community database or representative public-opinion results.
+OurVoice has two connected parts. GitHub Pages publishes the dependency-free notebook and its sourced reading material. The separate Community service provides sign-in, a durable database and human review. The first Community deployment is an owner-only pilot; public membership is not open.
+
+The native service is at https://ourvoice-community.stickmancan.chatgpt.site and its complete source is mirrored under `community/`. The notebook's Community navigation links to it. Following that link does not transfer private journal data.
 
 ## Run locally
 
@@ -30,7 +32,7 @@ The standard website has a Content Security Policy that permits its own scripts 
 2. Commit and push the complete project to the repository's `main` branch. Include `.github/workflows/deploy.yml` and the `scripts/` folder. Do not commit personal JSON backups, access tokens or browser data.
 3. Open the repository's **Settings → Pages**. Under **Build and deployment**, choose **GitHub Actions** as the source. This is an owner or administrator setting; a connected code editor may not have permission to change it.
 4. Open **Actions → Test and deploy OurVoice** and select **Run workflow**, or push another commit to `main`.
-5. The build job runs the tests, creates `dist/` and uploads the website artifact. The deployment job publishes it to the `github-pages` environment. Use the resulting deployment URL as the verified live link.
+5. The build job runs notebook tests and the community's SQLite-backed permission tests, creates `dist/` and uploads the website artifact. The deployment job publishes the notebook to the `github-pages` environment. Use the resulting deployment URL as the verified live link.
 
 For a normal project repository, the expected address follows `https://ACCOUNT.github.io/OurVoice/`. Treat it as a proposed address until the deployment succeeds and the site opens. All asset paths are relative, and in-app navigation uses hashes, so the app can operate beneath the `/OurVoice/` path.
 
@@ -52,11 +54,15 @@ Personal ideas, reception positions, TriMarc beliefs and bookmarks are stored in
 
 The app does not claim that the example statements represent members of a real community or that your personal choices measure wider public opinion. Reception of another person's view and the three TriMarc markers describing one's own belief remain separate concepts.
 
-## Moving from a personal pilot to a shared platform
+## Deploying the community service
 
-A shared launch requires a backend beyond static Pages hosting. The next implementation should connect authenticated accounts, server-side validation, a durable database, explicit publication controls and moderation/reporting. It also needs a clear method for presenting participation counts and uncertainty without treating a self-selecting group as a representative population.
+Community runs as a Sites-hosted Cloudflare Worker with D1, using the platform's sign-in. Its source, lockfile, generated schema migrations and tests are under `community/`. See its README and `lib/community/API.md` for the operating model and endpoint contract.
 
-The current code is a foundation for those capabilities. Adding a database key to front-end source is not a substitute for implementing permissions and server-side controls. Keep personal data exportable as the platform develops.
+Publishing a GitHub Pages update does not deploy the native service. Use the Sites workflow against the service's source repository and preserved `.openai/hosting.json` identity. That workflow builds and packages the Worker and migrations, saves the source version and publishes it to the existing audience. Keep runtime secrets outside source, especially `OURVOICE_OWNER_EMAIL`.
+
+The current audience is restricted to the owner. The Sites sharing tool requires an explicit audience decision before opening the new service publicly. Do not modify access as a side effect of a source build. The founder can use the private deployment to inspect sign-in, moderation and publication controls first.
+
+Sign-in never grants ordinary members approval automatically. A real introduction and a recorded human membership decision precede contribution rights. Statements, replies and meetup proposals require human review. Individual reception choices join aggregate counts only through an explicit choice; private reasons are not published. The community has no seeded members, posts, votes or events and does not present self-selected responses as representative public opinion.
 
 ## Official deployment references
 
