@@ -8,7 +8,13 @@ OurVoice is an early, working web app organised around ten pillars of human pros
 - **Community owner preview:** https://ourvoice-community.stickmancan.chatgpt.site (owner access only; public membership is not open)
 - **Community TriMarc guide:** https://ourvoice-community.stickmancan.chatgpt.site/#/trimarc
 - **Repository:** https://github.com/stickmancan/OurVoice
-- **Version:** 0.2.0, 24 December 2026
+- **Version:** 0.3.0, 24 December 2026
+
+## Visual Language v1 (December 2026)
+
+A shared semantic layer in `visual-language.js` now renders reusable numbered pillar badges, operator-role badges, ownership verification, network characteristics, and metric icons. The visual key at `#/visual-key` explains all symbols and their interpretive limits. Role and ownership are independent: **ownership unverified is not private ownership**. Evidence links, market scope, accounting periods, market shares, turnover and profit/loss have distinct icons and labels.
+
+The new language is used in the responsibility-to-pillar links and provider-market explorer, while the public home/pillars pages retain their existing fixed numbered identities. Visual components are responsive, use accessible labels and avoid decorative reliance on colour alone. Standalone preview builds include the component and stylesheet.
 
 ## Pillar-to-provider explorer (December 2026)
 
