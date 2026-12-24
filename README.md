@@ -8,7 +8,17 @@ OurVoice is an early, working web app organised around ten pillars of human pros
 - **Community owner preview:** https://ourvoice-community.stickmancan.chatgpt.site (owner access only; public membership is not open)
 - **Community TriMarc guide:** https://ourvoice-community.stickmancan.chatgpt.site/#/trimarc
 - **Repository:** https://github.com/stickmancan/OurVoice
-- **Version:** 0.3.0, 24 December 2026
+- **Version:** 0.4.0, 24 December 2026
+
+## Nested systems and accountability (December 2026)
+
+The Ten Pillars remain fixed and numbered. Each can contain expandable systems and submarkets without inventing extra pillars. For example:
+
+`08 · Health & Wealth › Wealth › Banking & Finance › Payments & infrastructure`
+
+The canonical hash route is `#/systems/health-wealth%2Fwealth%2Fbanking`. A live breadcrumb keeps the pillar and every intermediate subsystem visible. It has five financial subareas: retail banking, payments, lending, capital markets and pensions. Banking and Finance is primarily located under Wealth, with explicit cross-pillar relationships to Housing, Energy and Communications instead of duplicated records.
+
+All ten pillar pages have interactive illustrative **Authority / Money / Accountability** diagrams. Selecting a relationship type filters the directed connections; each arrow is labelled, not inferred from colour alone. Banking also has a distinct map separating HM Treasury, Bank of England/PRA, FCA/PSR, regulated firms and customer redress. These views explain institutional roles and are not legal maps or current company directories. The existing sourced provider comparisons, TriMarc, personal notebook and community pilot remain separate and unchanged.
 
 ## Visual Language v1 (December 2026)
 
