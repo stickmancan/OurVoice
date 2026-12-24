@@ -11,8 +11,8 @@ test('ten pillars retain their canonical order and Health & Wealth at eight',()=
 });
 test('sector navigator identifies every pillar with its icon and number',()=>{
  const html=renderSectorExplorer('food','groceries');
- assert.match(html,/pillar-icon/);
- assert.match(html,/pillar-index/);
+ assert.match(html,/ov-pillar-icon/);
+ assert.match(html,/ov-pillar-number/);
  assert.match(html,/sector-market/);
  assert.match(html,/Sainsbury/);
  assert.match(html,/Financial history/);
