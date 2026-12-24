@@ -177,7 +177,7 @@ export function buildGuidePDF(key){
   for(const p of section.text)items.push({kind:'body',text:p});
  }
  items.push({kind:'heading',text:'Read both guides'});
- items.push({kind:'body',text:'Reception is the response to another person\\'s proposal. TriMarc describes the beliefs you hold yourself. Each has a separate explainer in OurVoice.'});
+ items.push({kind:'body',text:'Reception is the response to another person\'s proposal. TriMarc describes the beliefs you hold yourself. Each has a separate explainer in OurVoice.'});
  items.push({kind:'body',text:'OurVoice - https://stickmancan.github.io/OurVoice/#/explain/'+key});
  let pages=[[]],y=772;
  const nextPage=()=>{pages.push([]);y=772;};
