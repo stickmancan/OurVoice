@@ -44,3 +44,9 @@
 .ov-guide-original{font-size:12px;margin:15px 0}
 @media(max-width:560px){.ov-guide-page{padding-top:12px}.ov-guide-sequence{gap:5px}.ov-guide-sequence>a{padding:13px 10px}.ov-guide-actions>.btn{width:100%;text-align:center}.ov-glossary-card{padding:19px}.ov-quick-scale>span{font-size:8px}}
 @media print{.ov-guide-actions,.ov-guide-sequence,.ov-glossary-dialog{display:none!important}}
+
+/* Navigation preserves the TriMarc builder link and gives explanation its own ? control. */
+.ov-nav-item{display:inline-flex;align-items:center;gap:3px}
+.ov-nav-help{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;border:1px solid #8ea794;background:#edf4e9;color:#275137;font-size:10px;line-height:1;cursor:pointer}
+.ov-nav-help:hover,.ov-nav-help:focus-visible{background:#dcebd6;outline-color:#b19154}
+@media(max-width:1050px){.ov-nav-help{width:15px;height:15px;font-size:9px}}
