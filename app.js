@@ -81,7 +81,7 @@ function navigate(hash) {
 }
 function header(page) {
   const active = page === 'idea' ? 'explore' : page === 'money' ? 'power' : page === 'focus' ? 'pillars' : page;
-  const links = navItems.map(([id,label,ico]) => `<a href="#/${id}" class="nav-link ${active===id?'active':''}" ${active===id?'aria-current="page"':''}>${e(label)}</a>`).join('');
+  const links = navItems.map(([id,label,ico]) => `<span class="ov-nav-item"><a href="#/${id}" class="nav-link ${active===id?'active':''}" ${active===id?'aria-current="page"':''}>${e(label)}</a>${id==='trimarc'?'<button type="button" class="ov-nav-help" data-action="glossary" data-id="trimarc" title="What is TriMarc?" aria-label="Explain TriMarc in a popup">?</button>':''}</span>`).join('');
   return `<header class="site-header"><div class="header-inner">
     <a class="brand" href="#/explore" aria-label="OurVoice home"><img src="./assets/mark.svg" alt="" width="38" height="38"><span class="brand-word">OurVoice<span>.</span></span></a>
     <nav class="desktop-nav" aria-label="Main navigation">${links}</nav>
