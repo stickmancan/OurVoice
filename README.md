@@ -12,7 +12,18 @@ OurVoice is an early, working web app organised around ten pillars of human pros
 
 ## Universal question references (December 2026)
 
-The **ten pillars retain numbers 01–10**, while the **six consistent analytical questions use lowercase a–f** on each pillar page and in the overview. Each question card also displays a stable, human-readable reference such as **01.c** (Water: Who owns and controls it?) or **08.d** (Health & Wealth: Who pays and who benefits?). These are editorial references, not a replacement for existing pillar URLs.\n\n## Nested systems and accountability (December 2026)
+The **ten pillars retain numbers 01–10**, while the **six consistent analytical questions use lowercase a–f** on each pillar page and in the overview. Each question card also displays a stable, human-readable reference such as **01.c** (Water: Who owns and controls it?) or **08.d** (Health & Wealth: Who pays and who benefits?). These are editorial references, not a replacement for existing pillar URLs.\n\n## Public-money Sankey and accessible glossary (December 2026)
+
+**Power & Money → Responsibilities** now places the UK public-finances Sankey immediately ahead of *Power, Providers & the Ten Pillars*. Use **By purpose**, **By spending sector**, or **Current vs capital** to explore alternative, clearly labelled statistical classifications. Tax, other-receipt and borrowing flows come from OBR's October 2026 outlook; functional expenditure from HM Treasury's November 2026 release, and the sector split from PESA 2026's earlier release vintage. These different vintages are explicitly identified. Every flow has a cash value, context, source and keyboard-usable selection, with a data-list alternative to the proportional chart. The chart does **not** claim any particular tax pays for any particular service or conflate the Civil Service with central government as a whole.
+
+Across normal page prose, **Reception** and **TriMarc** are highlighted clickable terms with the same low-fi explanatory dialog. The main TriMarc navigation link continues to open its existing builder, with a separate **?** for explanation. The full standalone guides are at `#/explain/reception` and `#/explain/trimarc`. Both guides cross-link to one another in the intended sequence (Reception first), explain consent and privacy, and offer direct on-device PDF download generated without external scripts, cookies or server uploads. The original founder-supplied TriMarc PDF remains available.
+
+Official data sources:
+- [OBR October 2026 economic and fiscal outlook](https://www.gov.uk/government/publications/october-2026-economic-and-fiscal-outlook/economic-and-fiscal-outlook-october-2026)
+- [HM Treasury November 2026 Public Spending Statistics](https://www.gov.uk/government/statistics/public-spending-statistics-release-november-2026/public-spending-statistics-november-2026)
+- [HM Treasury PESA 2026](https://www.gov.uk/government/statistics/public-expenditure-statistical-analyses-2026)
+
+## Nested systems and accountability (December 2026)
 
 The Ten Pillars remain fixed and numbered. Each can contain expandable systems and submarkets without inventing extra pillars. For example:
 
