@@ -9,6 +9,8 @@ import { renderPillarsPage, PILLARS } from './pillars.js';
 import { renderSectorExplorer } from './sectors.js';
 import { pillarBadge, visualLegend, typeBadge, metricLabel } from './visual-language.js';
 import { renderSystemPage, resolveSystem, SYSTEMS } from './systems.js';
+import { renderFiscalSankey } from './uk-fiscal.js';
+import { renderGuidePage, glossarize, openGlossary, downloadGuidePDF } from './explainers.js';
 
 const COMMUNITY_URL = 'https://ourvoice-community.stickmancan.chatgpt.site';
 const app = document.querySelector('#app');
@@ -21,6 +23,8 @@ let powerRole = POWER_ROLES[0].id;
 let sectorSelection = 'energy';
 let sectorMarket = '';
 let sectorHistory = true;
+let fiscalMode = 'purpose';
+let fiscalSelected = '';
 let accountabilityMode = 'all';
 let tri = { force: null, scale: null, enforcement: null, consent: null };
 let triTarget = '';
@@ -86,7 +90,7 @@ function header(page) {
   <nav class="mobile-nav" aria-label="Mobile navigation">${navItems.filter(([id])=>['pillars','explore','trimarc','community','voice'].includes(id)).map(([id,label,ico])=>`<a class="mobile-nav-link ${active===id?'active':''}" href="#/${id}" ${active===id?'aria-current="page"':''}>${icon(ico)}<span>${e(label)}</span></a>`).join('')}</nav>`;
 }
 function footer() {
-  return `<footer class="footer"><div class="footer-inner"><div><a class="brand" href="#/explore"><span class="brand-word">OurVoice<span>.</span></span></a><p>A little more understanding. A better way forward.</p></div><div class="footer-links"><a href="#/community">Community</a><a href="#/about">Our purpose</a><a href="#/real">Keeping it real</a><a href="#/pillars">Ten pillars</a><a href="#/visual-key">Visual key</a><a href="#/power">Who holds power?</a><a href="#/money">Follow the money</a><a href="#/perspectives">Reading room</a><a href="#/about/privacy">Privacy & your data</a><a href="./assets/TriMarc-of-Political-and-Social-Discourse.pdf" target="_blank" rel="noopener">Read the TriMarc</a><span class="privacy-chip">${icon('lock')} Private notebook</span></div></div></footer>`;
+  return `<footer class="footer"><div class="footer-inner"><div><a class="brand" href="#/explore"><span class="brand-word">OurVoice<span>.</span></span></a><p>A little more understanding. A better way forward.</p></div><div class="footer-links"><a href="#/community">Community</a><a href="#/about">Our purpose</a><a href="#/real">Keeping it real</a><a href="#/pillars">Ten pillars</a><a href="#/visual-key">Visual key</a><a href="#/explain/reception">Reception explained</a><a href="#/explain/trimarc">TriMarc explained</a><a href="#/power">Who holds power?</a><a href="#/money">Follow the money</a><a href="#/perspectives">Reading room</a><a href="#/about/privacy">Privacy & your data</a><a href="./assets/TriMarc-of-Political-and-Social-Discourse.pdf" target="_blank" rel="noopener">Read the TriMarc</a><span class="privacy-chip">${icon('lock')} Private notebook</span></div></div></footer>`;
 }
 function previewBanner() {
   return `<div class="preview-banner"><span>${icon('shield')}<strong>Your private notebook.</strong> These entries stay on this device.</span><a href="#/community">About the community pilot ${icon('arrow')}</a></div>${!storageOK?'<div class="note note-warning" role="alert">This browser could not save your latest change. Keep this tab open and export your data from My voice.</div>':''}`;
@@ -144,7 +148,7 @@ function rolePillarLinks(roleId) {
 }
 function powerPage() {
   const role = POWER_ROLES.find(r=>r.id===powerRole)||POWER_ROLES[0];
-  return `<div class="tab-row"><a class="tab active" href="#/power" aria-current="page">Responsibilities</a><a class="tab" href="#/money">Money flows</a></div>${pageHeading('FOLLOW THE RESPONSIBILITY','Who holds the power?','Understand who decides, who pays and who can be held to account. Start with a role, then follow the source.')}<div class="ov-inline-guide"><span>${metricLabel('geography')} UK institutions and provider markets</span><a href="#/visual-key">Learn the icons and attributes →</a></div><div class="note">${icon('globe')}<p><strong>A guide to UK institutions.</strong> Responsibilities vary across the four nations and between local areas. Each role below states its scope.</p></div><div class="power-layout"><div class="power-grid" role="group" aria-label="Choose an institution">${POWER_ROLES.map((r,i)=>`<button class="power-role ${powerRole===r.id?'active':''}" data-action="power-role" data-id="${e(r.id)}" aria-pressed="${powerRole===r.id}"><span class="power-number">0${i+1}</span><span><strong>${e(r.title)}</strong><small>${e(r.scope)}</small></span>${icon('chevron')}</button>`).join('')}</div><section class="power-detail panel" aria-live="polite"><p class="eyebrow">${e(role.scope)}</p><h2>${e(role.title)}</h2><p class="lede">${e(role.summary)}</p>${rolePillarLinks(role.id)}<div class="power-fields">${[['decides','Decisions & responsibilities','power'],['funding','Where the funding comes from','energy'],['accountability','Who holds it to account','voice']].map(([key,label,ico])=>`<div class="power-field"><h3>${icon(ico)}${label}</h3><p>${e(role[key])}</p></div>`).join('')}</div>${sourceList(role.sources)}</section></div>${renderSectorExplorer(sectorSelection,sectorMarket,sectorHistory)}<section class="panel panel-muted"><p class="eyebrow">A PRINCIPLE TO EXPLORE</p><h2>As close as possible. As wide as necessary.</h2><p>Subsidiarity asks whether a decision can be handled well at a smaller level, and when a wider level is needed. Local knowledge, shared resources, rights and effects on neighbours all belong in that conversation.</p><a class="text-link" href="#/idea/democracy-closest-level">Explore this statement ${icon('arrow')}</a></section><p class="legal-note">This is a simplified civic guide with primary sources, not a live directory of officeholders. Source review: ${SOURCE_CHECKED}.</p>`;
+  return `<div class="tab-row"><a class="tab active" href="#/power" aria-current="page">Responsibilities</a><a class="tab" href="#/money">Money flows</a></div>${pageHeading('FOLLOW THE RESPONSIBILITY','Who holds the power?','Understand who decides, who pays and who can be held to account. Start with a role, then follow the source.')}<div class="ov-inline-guide"><span>${metricLabel('geography')} UK institutions and provider markets</span><a href="#/visual-key">Learn the icons and attributes →</a></div><div class="note">${icon('globe')}<p><strong>A guide to UK institutions.</strong> Responsibilities vary across the four nations and between local areas. Each role below states its scope.</p></div><div class="power-layout"><div class="power-grid" role="group" aria-label="Choose an institution">${POWER_ROLES.map((r,i)=>`<button class="power-role ${powerRole===r.id?'active':''}" data-action="power-role" data-id="${e(r.id)}" aria-pressed="${powerRole===r.id}"><span class="power-number">0${i+1}</span><span><strong>${e(r.title)}</strong><small>${e(r.scope)}</small></span>${icon('chevron')}</button>`).join('')}</div><section class="power-detail panel" aria-live="polite"><p class="eyebrow">${e(role.scope)}</p><h2>${e(role.title)}</h2><p class="lede">${e(role.summary)}</p>${rolePillarLinks(role.id)}<div class="power-fields">${[['decides','Decisions & responsibilities','power'],['funding','Where the funding comes from','energy'],['accountability','Who holds it to account','voice']].map(([key,label,ico])=>`<div class="power-field"><h3>${icon(ico)}${label}</h3><p>${e(role[key])}</p></div>`).join('')}</div>${sourceList(role.sources)}</section></div>${renderFiscalSankey(fiscalMode,fiscalSelected)}${renderSectorExplorer(sectorSelection,sectorMarket,sectorHistory)}<section class="panel panel-muted"><p class="eyebrow">A PRINCIPLE TO EXPLORE</p><h2>As close as possible. As wide as necessary.</h2><p>Subsidiarity asks whether a decision can be handled well at a smaller level, and when a wider level is needed. Local knowledge, shared resources, rights and effects on neighbours all belong in that conversation.</p><a class="text-link" href="#/idea/democracy-closest-level">Explore this statement ${icon('arrow')}</a></section><p class="legal-note">This is a simplified civic guide with primary sources, not a live directory of officeholders. Source review: ${SOURCE_CHECKED}.</p>`;
 }
 function trimarcPage() {
   let code = '';
@@ -187,6 +191,7 @@ function render(scroll=false) {
   else if (page==='pillars') content=renderPillarsPage(id,accountabilityMode);
   else if (page==='systems') content=renderSystemPage(id,PILLARS,accountabilityMode);
   else if (page==='visual-key') content=visualLegend();
+  else if (page==='explain') content=renderGuidePage(id);
   else if (page==='focus') content=renderFocusPage(id||'overview');
   else if (page==='real') content=renderTrustPage();
   else if (page==='community') content=communityPage();
@@ -199,7 +204,8 @@ function render(scroll=false) {
   else if (page==='about') content=aboutPage(id);
   else content=missingPage();
   app.innerHTML=header(page)+`<main id="main" class="page-shell" tabindex="-1">${content}</main>`+footer();
-  const titles={systems:resolveSystem(id)?.node?.[1]||'Systems and accountability','visual-key':'Visual language & key',pillars:'Ten pillars of human prosperity',explore:'Ideas worth considering',focus:'Natural monopolies',real:'Keeping it real',community:'Community pilot',money:'Follow the money',idea:findIdea(id)?.title||'Idea',perspectives:'The reading room',power:'Who holds power?',trimarc:'The TriMarc',voice:'My voice',about:'Our purpose'};
+  glossarize(app);
+  const titles={explain:id==='trimarc'?'TriMarc explained':'Reception explained',systems:resolveSystem(id)?.node?.[1]||'Systems and accountability','visual-key':'Visual language & key',pillars:'Ten pillars of human prosperity',explore:'Ideas worth considering',focus:'Natural monopolies',real:'Keeping it real',community:'Community pilot',money:'Follow the money',idea:findIdea(id)?.title||'Idea',perspectives:'The reading room',power:'Who holds power?',trimarc:'The TriMarc',voice:'My voice',about:'Our purpose'};
   document.title=`${titles[page]||'A space for considered ideas'} — OurVoice`;
   if (scroll && !preserveMoneyScroll) { window.scrollTo({top:0,behavior:'instant'}); document.querySelector('#main').focus({preventScroll:true}); }
   if (page==='about'&&id==='privacy'&&scroll) document.querySelector('#privacy')?.scrollIntoView();
@@ -239,7 +245,9 @@ async function handleAction(event) {
   const {action,id,code:codeValue}=control.dataset;
   event.preventDefault();
   try {
-    if (action==='new-idea') ideaEditor();
+    if (action==='glossary') openGlossary(id,control);
+    else if (action==='guide-pdf') downloadGuidePDF(id);
+    else if (action==='new-idea') ideaEditor();
     else if (action==='edit-idea') ideaEditor(id);
     else if (action==='close-modal') modal.close();
     else if (action==='scroll-ideas') document.querySelector('#ideas')?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
@@ -249,6 +257,8 @@ async function handleAction(event) {
     else if (action==='reset-search') {topic='all';query='';render();document.querySelector('#idea-search')?.focus({preventScroll:true});}
     else if (action==='journal-tab') {journalTab=control.dataset.tab;render();document.querySelector(`[data-tab="${journalTab}"]`)?.focus({preventScroll:true});}
     else if (action==='power-role') {powerRole=id;render();document.querySelector(`[data-action="power-role"][data-id="${id}"]`)?.focus({preventScroll:true});}
+    else if (action==='fiscal-view') {const y=window.scrollY;fiscalMode=id;fiscalSelected='';render();requestAnimationFrame(()=>{window.scrollTo(0,y);document.querySelector(`[data-action="fiscal-view"][data-id="${id}"]`)?.focus({preventScroll:true});});}
+    else if (action==='fiscal-node') {const y=window.scrollY;fiscalSelected=fiscalSelected===id?'':id;render();requestAnimationFrame(()=>{window.scrollTo(0,y);document.querySelector(`[data-action="fiscal-node"][data-id="${id}"]`)?.focus({preventScroll:true});});}
     else if (action==='sector-select') {const y=window.scrollY;sectorSelection=id;sectorMarket='';render();requestAnimationFrame(()=>{window.scrollTo(0,y);document.querySelector(`[data-action="sector-select"][data-id="${id}"]`)?.focus({preventScroll:true});});}
     else if (action==='sector-market') {const y=window.scrollY;sectorMarket=id;render();requestAnimationFrame(()=>{window.scrollTo(0,y);document.querySelector(`[data-action="sector-market"][data-id="${id}"]`)?.focus({preventScroll:true});});}
     else if (action==='account-mode') {const y=window.scrollY;accountabilityMode=id;render();requestAnimationFrame(()=>{window.scrollTo(0,y);document.querySelector(`[data-action="account-mode"][data-id="${id}"]`)?.focus({preventScroll:true});});}
@@ -300,12 +310,14 @@ async function handleAction(event) {
   } catch(error) {toast(error.message||'That change could not be completed. Please try again.');}
 }
 app.addEventListener('click',handleAction);
+app.addEventListener('keydown',event=>{if((event.key==='Enter'||event.key===' ')&&event.target.matches?.('.ov-fiscal-graphic-item[data-action="fiscal-node"]')){event.preventDefault();event.target.click();}});
+new MutationObserver(()=>glossarize(modal)).observe(modal,{childList:true,subtree:true});
 modal.addEventListener('click',handleAction);
 modal.addEventListener('click',event=>{if(event.target===modal){const rect=modal.getBoundingClientRect();if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)modal.close();}});
 modal.addEventListener('close',()=>{if(!modal.open)pendingImport=null;});
 document.querySelector('.skip-link').addEventListener('click',event=>{event.preventDefault();document.querySelector('#main')?.focus();});
 app.addEventListener('input',event=>{
-  if(event.target.id==='idea-search') {query=event.target.value;document.querySelector('#idea-results').innerHTML=exploreResults();document.querySelector('#result-count').textContent=`${filteredIdeas().length} ideas to explore`;}
+  if(event.target.id==='idea-search') {query=event.target.value;document.querySelector('#idea-results').innerHTML=exploreResults();document.querySelector('#result-count').textContent=`${filteredIdeas().length} ideas to explore`;glossarize(document.querySelector('#idea-results'));}
 });
 app.addEventListener('change',async event=>{
   const input=event.target;
