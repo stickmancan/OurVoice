@@ -4,3 +4,9 @@
 @media(max-width:960px){.pillar-grid,.pillar-home-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.pillar-card{min-height:190px}.pillar-method-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.pillar-grid,.pillar-home-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.pillar-card{padding:15px;min-height:180px}.pillar-card h2{font-size:14px;margin-top:14px}.pillar-card p{font-size:11px}.pillar-question-grid,.pillar-strands{grid-template-columns:1fr}.pillar-question{min-height:0;padding:20px}.pillars-method{padding:22px 17px}.pillar-method-grid{grid-template-columns:1fr}.pillar-home-item{min-height:112px;padding:12px}.pillars-heading h1,.pillar-detail-intro h1{font-size:39px}}
 @media(prefers-reduced-motion:reduce){.pillar-card,.pillar-home-item{transition:none}}
+
+/* Letters distinguish the six analytical questions from numbered pillars. */
+.pillar-q-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.pillar-q-heading .pillar-q-number{display:inline-block;font-family:var(--serif,Georgia,serif);font-size:25px;font-weight:500;line-height:1;color:var(--pine,#284f40);letter-spacing:0;text-transform:none}
+.pillar-q-ref{font-size:10px;font-variant-numeric:tabular-nums;letter-spacing:.07em;color:var(--muted,#647368);border:1px solid var(--hair,#dce2da);border-radius:4px;padding:4px 7px}
+.pillar-method-grid b{text-transform:none;font-family:var(--serif,Georgia,serif);font-size:21px;font-weight:500}
