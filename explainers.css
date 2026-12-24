@@ -1,0 +1,46 @@
+
+/* One unmistakable visual grammar for terms Reception and TriMarc. */
+.ov-term-inline{display:inline;white-space:normal}
+.ov-term-trigger{display:inline-flex;align-items:center;gap:4px;vertical-align:baseline;border:0;border-bottom:1px dotted #4c6f50;background:#e6efe0;color:#274d35;padding:0 3px;border-radius:3px;cursor:pointer;font-size:inherit;line-height:inherit;font-family:inherit;font-weight:740;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px}
+.ov-term-trigger:hover,.ov-term-trigger:focus-visible{background:#d4e5ce;color:#123e25}
+.ov-term-trigger:focus-visible{outline:2px solid #a27d41;outline-offset:2px}
+.ov-term-question{display:inline-grid;place-items:center;border:1px solid currentColor;border-radius:50%;width:14px;height:14px;line-height:1;font-size:9px;font-family:Arial,sans-serif;font-weight:800;text-decoration:none;margin:0 1px;vertical-align:middle}
+.ov-glossary-dialog{width:min(465px,calc(100vw - 24px));max-height:calc(100dvh - 32px);margin:auto;padding:0;border:1px solid #b6cdb4;border-radius:11px;background:#fffefa;color:#273b31;box-shadow:0 24px 80px #132f252e;overflow:auto}
+.ov-glossary-dialog::backdrop{background:#172e246c;backdrop-filter:blur(2px)}
+.ov-glossary-card{padding:25px}
+.ov-glossary-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ov-glossary-close{width:32px;height:32px;border-radius:50%;border:1px solid #d4ddd3;background:transparent;cursor:pointer;font-size:20px;line-height:1}
+.ov-glossary-card h2{font-family:var(--serif,Georgia,serif);font-size:33px;margin:8px 0 13px}
+.ov-glossary-card p{font-size:13px;line-height:1.75;color:#546a59}
+.ov-quick-scale{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:18px 0}
+.ov-quick-scale>span{display:flex;flex-direction:column;align-items:center;text-align:center;padding:8px 3px;gap:5px;border:1px solid #dce6d8;border-radius:6px;background:#f1f6ed;font-size:10px}
+.ov-quick-scale b{font-family:var(--serif,Georgia,serif);font-size:23px;color:#294f38}
+.ov-quick-axes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:17px 0}
+.ov-quick-axes>span{display:flex;flex-direction:column;gap:5px;border:1px solid #d5e2d3;border-radius:6px;background:#f1f6ed;padding:13px 9px}
+.ov-quick-axes strong{font-size:12px}
+.ov-quick-axes small{font-size:10px;color:#526a59}
+.ov-glossary-difference{padding-top:10px;border-top:1px solid #dce4d9}
+.ov-glossary-actions{display:flex;gap:9px;flex-wrap:wrap;margin:20px 0 14px}
+.ov-glossary-actions .btn{font-size:11px}
+.ov-glossary-crosslink{font-size:12px}
+.ov-guide-page{padding:24px 0 65px}
+.ov-guide-header{max-width:850px;margin:23px 0 24px}
+.ov-guide-header h1{font-family:var(--serif,Georgia,serif);font-size:clamp(33px,4.8vw,58px);line-height:1.15;letter-spacing:-.035em;margin:10px 0 15px}
+.ov-guide-sequence{display:flex;align-items:center;gap:10px;max-width:730px;margin:18px 0 25px}
+.ov-guide-sequence>a{display:flex;flex-direction:column;gap:7px;flex:1;padding:15px 17px;border:1px solid #d8e1d5;border-radius:8px;background:#fff;color:#395445;text-decoration:none}
+.ov-guide-sequence>a.active{background:#eaf2e6;border-color:#5f8666}
+.ov-guide-sequence>a span{font-size:9px;letter-spacing:.1em;color:#5f7b63}
+.ov-guide-sequence>a strong{font-size:14px}
+.ov-guide-arrow{font-size:21px;color:#76917a}
+.ov-guide-actions{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin:20px 0}
+.ov-guide-content{max-width:870px;margin-top:32px}
+.ov-guide-section{padding:24px 0;border-top:1px solid #dde4d9}
+.ov-guide-section h2{font-family:var(--serif,Georgia,serif);font-size:25px;margin:0 0 14px}
+.ov-guide-section p{font-size:14px;line-height:1.86;margin:10px 0;color:#465b4d}
+.ov-guide-connection{background:#f1f6ed;border:1px solid #d6e3d2;border-radius:9px;padding:25px;margin:25px 0}
+.ov-guide-connection h2{font-family:var(--serif,Georgia,serif);font-size:27px;margin:10px 0}
+.ov-guide-connection p{font-size:13px;line-height:1.8;margin:8px 0 16px}
+.ov-guide-connection>div{display:flex;flex-wrap:wrap;gap:18px;font-size:12px}
+.ov-guide-original{font-size:12px;margin:15px 0}
+@media(max-width:560px){.ov-guide-page{padding-top:12px}.ov-guide-sequence{gap:5px}.ov-guide-sequence>a{padding:13px 10px}.ov-guide-actions>.btn{width:100%;text-align:center}.ov-glossary-card{padding:19px}.ov-quick-scale>span{font-size:8px}}
+@media print{.ov-guide-actions,.ov-guide-sequence,.ov-glossary-dialog{display:none!important}}
