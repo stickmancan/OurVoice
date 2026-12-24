@@ -5,6 +5,7 @@ import { icon, forumGraphic } from './icons.js';
 import { renderMoneyPage } from './money.js';
 import { renderFocusPage } from './natural.js';
 import { renderTrustPage } from './trust.js';
+import { renderPillarsPage, PILLARS } from './pillars.js';
 
 const COMMUNITY_URL = 'https://ourvoice-community.stickmancan.chatgpt.site';
 const app = document.querySelector('#app');
@@ -22,7 +23,7 @@ let toastTimer;
 let storageOK = true;
 let lastRenderedPage = '';
 const navItems = [
-  ['focus', 'The focus', 'leaf'],
+  ['pillars', 'Ten pillars', 'explore'],
   ['explore', 'Ideas', 'explore'],
   ['perspectives', 'Perspectives', 'perspectives'],
   ['trimarc', 'TriMarc', 'trimarc'],
@@ -68,17 +69,17 @@ function navigate(hash) {
   else location.hash = hash;
 }
 function header(page) {
-  const active = page === 'idea' ? 'explore' : page === 'money' ? 'power' : page;
+  const active = page === 'idea' ? 'explore' : page === 'money' ? 'power' : page === 'focus' ? 'pillars' : page;
   const links = navItems.map(([id,label,ico]) => `<a href="#/${id}" class="nav-link ${active===id?'active':''}" ${active===id?'aria-current="page"':''}>${e(label)}</a>`).join('');
   return `<header class="site-header"><div class="header-inner">
     <a class="brand" href="#/explore" aria-label="OurVoice home"><img src="./assets/mark.svg" alt="" width="38" height="38"><span class="brand-word">OurVoice<span>.</span></span></a>
     <nav class="desktop-nav" aria-label="Main navigation">${links}</nav>
     <div class="header-actions"><a class="btn btn-small btn-primary" href="#/voice" data-action="new-idea">${icon('plus')}<span>Add an idea</span></a><a class="avatar" href="#/voice" aria-label="My voice">${icon('voice')}</a></div>
   </div></header>
-  <nav class="mobile-nav" aria-label="Mobile navigation">${navItems.filter(([id])=>['focus','explore','trimarc','community','voice'].includes(id)).map(([id,label,ico])=>`<a class="mobile-nav-link ${active===id?'active':''}" href="#/${id}" ${active===id?'aria-current="page"':''}>${icon(ico)}<span>${e(label)}</span></a>`).join('')}</nav>`;
+  <nav class="mobile-nav" aria-label="Mobile navigation">${navItems.filter(([id])=>['pillars','explore','trimarc','community','voice'].includes(id)).map(([id,label,ico])=>`<a class="mobile-nav-link ${active===id?'active':''}" href="#/${id}" ${active===id?'aria-current="page"':''}>${icon(ico)}<span>${e(label)}</span></a>`).join('')}</nav>`;
 }
 function footer() {
-  return `<footer class="footer"><div class="footer-inner"><div><a class="brand" href="#/explore"><span class="brand-word">OurVoice<span>.</span></span></a><p>A little more understanding. A better way forward.</p></div><div class="footer-links"><a href="#/community">Community</a><a href="#/about">Our purpose</a><a href="#/real">Keeping it real</a><a href="#/power">Who holds power?</a><a href="#/money">Follow the money</a><a href="#/perspectives">Reading room</a><a href="#/about/privacy">Privacy & your data</a><a href="./assets/TriMarc-of-Political-and-Social-Discourse.pdf" target="_blank" rel="noopener">Read the TriMarc</a><span class="privacy-chip">${icon('lock')} Private notebook</span></div></div></footer>`;
+  return `<footer class="footer"><div class="footer-inner"><div><a class="brand" href="#/explore"><span class="brand-word">OurVoice<span>.</span></span></a><p>A little more understanding. A better way forward.</p></div><div class="footer-links"><a href="#/community">Community</a><a href="#/about">Our purpose</a><a href="#/real">Keeping it real</a><a href="#/pillars">Ten pillars</a><a href="#/power">Who holds power?</a><a href="#/money">Follow the money</a><a href="#/perspectives">Reading room</a><a href="#/about/privacy">Privacy & your data</a><a href="./assets/TriMarc-of-Political-and-Social-Discourse.pdf" target="_blank" rel="noopener">Read the TriMarc</a><span class="privacy-chip">${icon('lock')} Private notebook</span></div></div></footer>`;
 }
 function previewBanner() {
   return `<div class="preview-banner"><span>${icon('shield')}<strong>Your private notebook.</strong> These entries stay on this device.</span><a href="#/community">About the community pilot ${icon('arrow')}</a></div>${!storageOK?'<div class="note note-warning" role="alert">This browser could not save your latest change. Keep this tab open and export your data from My voice.</div>':''}`;
@@ -99,8 +100,8 @@ function exploreResults() {
   return ideas.length ? ideas.map(ideaCard).join('') : `<div class="empty-state"><div class="empty-icon">${icon('search')}</div><h3>No matching ideas yet</h3><p>Try another word or topic, or start a new idea of your own.</p><button class="btn btn-secondary" data-action="reset-search">Clear filters</button></div>`;
 }
 function explorePage() {
-  return `${previewBanner()}<section class="hero"><div class="hero-copy"><p class="hero-kicker"><span class="status-dot"></span> CONSTRUCTIVE SOCIAL MEDIA</p><h1>Essential services.<br><em>Accountable power.</em></h1><p>When you cannot choose another network, your voice must still count. Explore natural monopolies, follow the money and consider a better way forward.</p><div class="hero-actions"><a class="btn btn-primary" href="#/focus">Explore the focus ${icon('arrow')}</a><a class="btn btn-quiet" href="#/money">Follow the money</a></div><p class="hero-note">Boring. Considered. Useful. Every voice belongs to a person.</p></div><div class="hero-art">${forumGraphic()}<span class="art-caption">Your perspective is part of the picture.</span></div></section>
-  <div class="trust-strip"><span>Real people. Clear reasoning. Room to disagree.</span><a class="text-link" href="#/real">Keeping it real ${icon('arrow')}</a></div><section id="ideas" aria-labelledby="ideas-title"><div class="section-head"><div><p class="eyebrow">CONSIDER THE CASE. QUESTION THE SYSTEM.</p><h2 id="ideas-title" class="section-heading">Ideas worth thinking about.</h2><p class="section-subtitle">Start with essential services, accountability and the choices we share.</p></div><span class="pill pill-muted" id="result-count">${filteredIdeas().length} ideas to explore</span></div><div class="explore-tools"><div class="filter-row" aria-label="Filter by topic">${TOPICS.map(t=>`<button class="filter-chip ${topic===t.id?'active':''}" data-action="topic" data-topic="${e(t.id)}" aria-pressed="${topic===t.id}">${icon(topicIcons[t.id])}${e(t.label)}</button>`).join('')}</div><div class="search-wrap">${icon('search','search-icon')}<input type="search" id="idea-search" aria-label="Search ideas" placeholder="Find an idea…" value="${e(query)}" autocomplete="off"></div></div><div id="idea-results" class="cards-grid" aria-live="polite">${exploreResults()}</div></section>
+  return `${previewBanner()}<section class="hero"><div class="hero-copy"><p class="hero-kicker"><span class="status-dot"></span> CONSTRUCTIVE SOCIAL MEDIA</p><h1>Ten pillars.<br><em>One society.</em></h1><p>Explore the foundations of human prosperity. Ask the same six questions of every pillar, examine the evidence, and consider how society could work better.</p><div class="hero-actions"><a class="btn btn-primary" href="#/pillars">Explore the ten pillars ${icon('arrow')}</a><a class="btn btn-quiet" href="#/money">Follow the money</a></div><p class="hero-note">Boring. Considered. Useful. Every voice belongs to a person.</p></div><div class="hero-art">${forumGraphic()}<span class="art-caption">Your perspective is part of the picture.</span></div></section>
+  <section class="pillar-home-section" aria-labelledby="pillar-home-title"><div class="section-head"><div><p class="eyebrow">OURVOICE · THE TEN PILLARS</p><h2 id="pillar-home-title" class="section-heading">The foundations of human prosperity.</h2><p class="section-subtitle">From water and energy to health, justice and community. The same six questions across every pillar.</p></div><a class="text-link" href="#/pillars">See the framework →</a></div><div class="pillar-home-grid">${PILLARS.map((p,i)=>`<a class="pillar-home-item" href="#/pillars/${p.id}"><span class="pillar-home-icon">${p.icon}</span><span class="pillar-home-number">${String(i+1).padStart(2,'0')}</span><strong>${e(p.title)}</strong></a>`).join('')}</div></section><div class="trust-strip"><span>Real people. Clear reasoning. Room to disagree.</span><a class="text-link" href="#/real">Keeping it real ${icon('arrow')}</a></div><section id="ideas" aria-labelledby="ideas-title"><div class="section-head"><div><p class="eyebrow">CONSIDER THE CASE. QUESTION THE SYSTEM.</p><h2 id="ideas-title" class="section-heading">Ideas worth thinking about.</h2><p class="section-subtitle">Explore considered propositions across the systems, choices and relationships we share.</p></div><span class="pill pill-muted" id="result-count">${filteredIdeas().length} ideas to explore</span></div><div class="explore-tools"><div class="filter-row" aria-label="Filter by topic">${TOPICS.map(t=>`<button class="filter-chip ${topic===t.id?'active':''}" data-action="topic" data-topic="${e(t.id)}" aria-pressed="${topic===t.id}">${icon(topicIcons[t.id])}${e(t.label)}</button>`).join('')}</div><div class="search-wrap">${icon('search','search-icon')}<input type="search" id="idea-search" aria-label="Search ideas" placeholder="Find an idea…" value="${e(query)}" autocomplete="off"></div></div><div id="idea-results" class="cards-grid" aria-live="polite">${exploreResults()}</div></section>
   <section class="feature-grid" aria-label="Get to know OurVoice"><div class="trimarc-teaser"><div class="teaser-copy"><p class="eyebrow">MEET THE TRIMARC</p><h2>Say what you mean.<br>Show how far you’d go.</h2><p>Three markers make a belief clearer: how firmly you hold it, who it applies to and what you would do for it.</p><a class="text-link" href="#/trimarc">Try the TriMarc ${icon('arrow')}</a></div><div><div class="code-display" aria-label="Example code D A B"><span class="code-letter">D<small>Certainty</small></span><span class="code-letter">A<small>Scale</small></span><span class="code-letter">B<small>Enforcement</small></span></div><p class="teaser-note">“I’m vegetarian.”<br><strong>Convinced · Self · Advocate</strong><br><span>An example from the framework.</span></p></div></div><div class="getting-started"><p class="eyebrow">A MORE CONSIDERED CONVERSATION</p><h2>Make room for another view.</h2>${[['01','Explore the reasoning','Read the case, its counterpoint and the sources.'],['02','Place your response','Object, tolerate, accept, endorse or celebrate.'],['03','Keep thinking','Record why. Return to it. Change your mind.']].map(([n,t,d])=>`<div class="step"><span class="step-number">${n}</span><div class="step-body"><h3>${t}</h3><p>${d}</p></div></div>`).join('')}</div></section>`;
 }
 function sourceList(sources) {
@@ -163,6 +164,7 @@ function render(scroll=false) {
   const preserveMoneyScroll = page === 'money' && lastRenderedPage === 'money';
   let content;
   if (page==='explore') content=explorePage();
+  else if (page==='pillars') content=renderPillarsPage(id);
   else if (page==='focus') content=renderFocusPage(id||'overview');
   else if (page==='real') content=renderTrustPage();
   else if (page==='community') content=communityPage();
@@ -175,7 +177,7 @@ function render(scroll=false) {
   else if (page==='about') content=aboutPage(id);
   else content=missingPage();
   app.innerHTML=header(page)+`<main id="main" class="page-shell" tabindex="-1">${content}</main>`+footer();
-  const titles={explore:'Ideas worth considering',focus:'Natural monopolies',real:'Keeping it real',community:'Community pilot',money:'Follow the money',idea:findIdea(id)?.title||'Idea',perspectives:'The reading room',power:'Who holds power?',trimarc:'The TriMarc',voice:'My voice',about:'Our purpose'};
+  const titles={pillars:'Ten pillars of human prosperity',explore:'Ideas worth considering',focus:'Natural monopolies',real:'Keeping it real',community:'Community pilot',money:'Follow the money',idea:findIdea(id)?.title||'Idea',perspectives:'The reading room',power:'Who holds power?',trimarc:'The TriMarc',voice:'My voice',about:'Our purpose'};
   document.title=`${titles[page]||'A space for considered ideas'} — OurVoice`;
   if (scroll && !preserveMoneyScroll) { window.scrollTo({top:0,behavior:'instant'}); document.querySelector('#main').focus({preventScroll:true}); }
   if (page==='about'&&id==='privacy'&&scroll) document.querySelector('#privacy')?.scrollIntoView();
