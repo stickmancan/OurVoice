@@ -732,3 +732,46 @@
     .source-title::after { content: ' (' attr(href) ')'; font-size: 9pt; font-weight: normal; overflow-wrap: anywhere; }
   }
 }
+
+/* Reception glossary: inline trigger with keyboard-usable, click-to-open explanation. */
+@layer components {
+  .ov-reception-help { display: inline-block; position: relative; vertical-align: baseline; }
+  .ov-reception-help summary {
+    display: inline-flex; gap: 5px; align-items: center; cursor: pointer;
+    border-radius: 4px; padding: 1px 4px; font-size: inherit;
+    color: var(--pine); font-weight: 750; text-decoration: underline;
+    text-decoration-style: dotted; text-decoration-thickness: 1.5px;
+    text-underline-offset: 3px; background: #e4eddb;
+  }
+  .ov-reception-help summary::-webkit-details-marker { display: none; }
+  .ov-reception-help summary::marker { content: ""; }
+  .ov-reception-help summary:hover, .ov-reception-help[open] summary { background: #d5e5cf; }
+  .ov-reception-help summary:focus-visible { outline: 3px solid #a77739; outline-offset: 3px; }
+  .ov-reception-help-mark {
+    display: inline-grid; place-items: center; width: 16px; height: 16px;
+    border: 1px solid currentColor; border-radius: 50%; font-size: 10px;
+    font-weight: 800; text-decoration: none; line-height: 1;
+  }
+  .ov-reception-popup {
+    position: absolute; top: calc(100% + 9px); left: 0; z-index: 35;
+    width: min(345px, calc(100vw - 48px)); padding: 18px 19px;
+    color: var(--ink); background: #fffefa; border: 1px solid #b9cbb7;
+    border-radius: 9px; box-shadow: 0 15px 40px #1e362b2b;
+    text-align: left; font-size: 12px; line-height: 1.65; font-weight: 400;
+  }
+  .ov-reception-popup > p + p { margin-top: 11px; }
+  .ov-reception-popup .ov-reception-popup-title {
+    font-family: var(--serif); font-size: 19px; line-height: 1.3;
+    font-weight: 700; color: var(--pine); margin: 0 0 10px;
+  }
+  .ov-reception-scale { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 5px; margin: 12px 0; }
+  .ov-reception-scale span { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 3px; border: 1px solid #dce6d8; border-radius: 5px; background: #f4f7f0; font-size: 9px; white-space: nowrap; }
+  .ov-reception-scale b { font-family: var(--serif); font-size: 17px; color: #2c5440; }
+  @media (max-width: 720px) {
+    .ov-reception-help[open] { display: block; margin-top: 5px; }
+    .ov-reception-help[open] .ov-reception-popup { position: static; width: 100%; margin-top: 8px; }
+  }
+  @media print {
+    .ov-reception-help .ov-reception-popup { display: none !important; }
+  }
+}
