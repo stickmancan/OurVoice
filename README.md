@@ -8,9 +8,11 @@ OurVoice is an early, working web app organised around ten pillars of human pros
 - **Community owner preview:** https://ourvoice-community.stickmancan.chatgpt.site (owner access only; public membership is not open)
 - **Community TriMarc guide:** https://ourvoice-community.stickmancan.chatgpt.site/#/trimarc
 - **Repository:** https://github.com/stickmancan/OurVoice
-- **Version:** 0.4.0, 24 December 2026
+- **Version:** 0.4.1, 24 December 2026
 
-## Nested systems and accountability (December 2026)
+## Universal question references (December 2026)
+
+The **ten pillars retain numbers 01–10**, while the **six consistent analytical questions use lowercase a–f** on each pillar page and in the overview. Each question card also displays a stable, human-readable reference such as **01.c** (Water: Who owns and controls it?) or **08.d** (Health & Wealth: Who pays and who benefits?). These are editorial references, not a replacement for existing pillar URLs.\n\n## Nested systems and accountability (December 2026)
 
 The Ten Pillars remain fixed and numbered. Each can contain expandable systems and submarkets without inventing extra pillars. For example:
 
