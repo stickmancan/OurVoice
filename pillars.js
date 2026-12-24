@@ -21,14 +21,14 @@ export const PILLARS = [
   {id:'community',title:'Community',icon:'🤝',summary:'Belonging, relationships, culture and participation.',need:'Connection, mutual support, identity, purpose and a voice in shared decisions.',provide:'Families, neighbours, voluntary groups, culture, sport and civic life.',control:'Ask who sets shared rules, who is heard and who can participate.',benefit:'Examine inclusion, social trust, participation and unpaid contributions.',resilience:'Isolation, polarisation, local capacity and mutual aid.',improve:'Explore participation, places to meet, volunteering and constructive dialogue.',network:'Physical and digital networks enable community but do not replace genuine relationships.'}
 ];
 const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-export function renderPillarsPage(id='') {
+export function renderPillarsPage(id='',mode='all') {
   const chosen=PILLARS.find(p=>p.id===id);
   if(chosen){
     return `<div class="pillar-back"><a href="#/pillars">← All ten pillars</a><span> / ${esc(chosen.title)}</span></div>
     <section class="pillar-detail-intro"><div class="pillar-emoji" aria-hidden="true">${chosen.icon}</div><p class="eyebrow">PILLAR ${String(PILLARS.indexOf(chosen)+1).padStart(2,'0')} OF 10</p><h1>${esc(chosen.title)}</h1><p class="page-intro">${esc(chosen.summary)}</p></section>
     ${chosen.strands?`<div class="pillar-strands">${chosen.strands.map(s=>`<p>${esc(s)}</p>`).join('')}</div>`:''}
     <section class="ov-pillar-branch"><div class="ov-section-title"><p class="eyebrow">SYSTEMS WITHIN THE PILLAR</p><h2>Explore the structure</h2><p>One fixed pillar, with specialist systems and markets nested beneath it.</p></div><div class="ov-system-grid">${(SYSTEMS[chosen.id]||[]).map(node=>`<a class="ov-system-card" href="#/systems/${encodeURIComponent(chosen.id+'/'+node[0])}"><strong>${esc(node[1])}</strong><span>Explore system →</span></a>`).join('')}</div>${chosen.id==='health-wealth'?'<p class="ov-feature-link"><a href="#/systems/health-wealth%2Fwealth%2Fbanking">Explore 08 · Health &amp; Wealth › Wealth › Banking &amp; Finance →</a></p>':''}</section>
-    ${renderAccountability(chosen.id)}
+    ${renderAccountability(chosen.id,mode)}
     <section class="pillar-question-grid" aria-label="Six consistent questions">${PILLAR_QUESTIONS.map(([key,q,help],i)=>`<article class="pillar-question"><span class="pillar-q-number">0${i+1}</span><h2>${esc(q)}</h2><p>${esc(chosen[key])}</p><small>${esc(help)}</small></article>`).join('')}</section>
     <aside class="pillar-network-note"><h2>How networks fit in</h2><p>${esc(chosen.network)}</p><p>Natural monopoly is one possible characteristic of a delivery system—not the organising principle for OurVoice.</p><a href="#/focus">Explore network accountability →</a></aside>
     <div class="pillar-detail-actions"><a class="btn btn-primary" href="#/explore">Consider related ideas</a><a class="btn btn-secondary" href="#/trimarc">Discuss with TriMarc</a><a class="btn btn-quiet" href="#/money">Follow the money</a></div>`;
