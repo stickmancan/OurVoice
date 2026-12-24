@@ -1,0 +1,50 @@
+
+/* UK public-money flow, 2025-26: explicit sources, no tax-to-service ear-marking */
+.ov-fiscal-explorer{margin:35px 0 34px;padding:27px;border:1px solid #d7e0d5;border-radius:12px;background:#fffdfa}
+.ov-fiscal-heading{display:flex;align-items:start;justify-content:space-between;gap:20px}
+.ov-fiscal-heading>div:first-child{max-width:720px}
+.ov-fiscal-heading h2{font-family:var(--serif,Georgia,serif);font-size:clamp(26px,3.3vw,42px);line-height:1.2;letter-spacing:-.035em;font-weight:500;margin:11px 0 15px}
+.ov-fiscal-heading h2 em{color:#6f8567;font-weight:400}
+.ov-fiscal-heading p:not(.eyebrow){font-size:13px;line-height:1.7;color:#5f7065}
+.ov-fiscal-total{display:flex;flex-direction:column;align-items:flex-end;text-align:right;min-width:175px}
+.ov-fiscal-total small{font-size:10px;letter-spacing:.05em;color:#6a7e6d}
+.ov-fiscal-total strong{font-family:var(--serif,Georgia,serif);font-size:clamp(28px,3vw,41px);font-variant-numeric:tabular-nums;color:#284c39}
+.ov-fiscal-total span{font-size:10px;color:#6a7e6d}
+.ov-fiscal-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0;padding-bottom:12px;border-bottom:1px solid #dce5db}
+.ov-fiscal-tabs button{border:1px solid #d3dfd1;background:#f5f7f1;color:#315640;border-radius:7px;padding:10px 14px;font-size:12px;font-weight:650}
+.ov-fiscal-tabs button.active{border-color:#4f7b5d;background:#e3ede1;box-shadow:inset 0 0 0 1px #4f7b5d}
+.ov-fiscal-tabs button:focus-visible,.ov-fiscal-row:focus-visible{outline:3px solid #987b45;outline-offset:3px}
+.ov-fiscal-legend{display:flex;align-items:center;flex-wrap:wrap;gap:15px;font-size:11px;color:#617463;margin:11px 0 15px}
+.ov-fiscal-legend>span{display:inline-flex;align-items:center;gap:6px}
+.ov-fiscal-legend-swatch{width:18px;height:7px;border-radius:3px;background:#83a78e;display:inline-block}
+.ov-fiscal-legend-swatch.borrowing{background:#c39b58}
+.ov-fiscal-legend-swatch.spending{background:#7691a9}
+.ov-fiscal-canvas{overflow-x:auto;overflow-y:hidden;border:1px solid #e0e6dc;border-radius:8px;background:#fbfcf9;overscroll-behavior-x:contain}
+.ov-fiscal-svg{width:100%;min-width:1100px;display:block;height:auto;font-family:Arial,Helvetica,sans-serif}
+.ov-fiscal-stage{font-size:11px;letter-spacing:1px;font-weight:700;fill:#587160}
+.ov-fiscal-pool-label{font-size:10px;letter-spacing:1.1px;font-weight:700;fill:#375841}
+.ov-fiscal-svg-name{font-size:12px;font-weight:600;fill:#293e33}
+.ov-fiscal-svg-value{font-size:10px;fill:#536e5c}
+.ov-fiscal-graphic-item{cursor:pointer;transition:opacity .15s}
+.ov-fiscal-graphic-item:hover path{fill-opacity:.7}
+.ov-fiscal-graphic-item:focus{outline:none;filter:drop-shadow(0 0 3px #9e8547)}
+.ov-fiscal-muted{opacity:.2}
+.ov-fiscal-detail{display:flex;align-items:center;justify-content:space-between;gap:20px;background:#edf5e9;border:1px solid #c4d4be;border-radius:9px;padding:17px 21px;margin:17px 0}
+.ov-fiscal-detail h3{font-family:var(--serif,Georgia,serif);font-size:23px;margin:6px 0}
+.ov-fiscal-detail p{font-size:12px;line-height:1.65;color:#5b6c60;max-width:630px}
+.ov-fiscal-detail-metric{display:flex;flex-direction:column;align-items:flex-end;gap:3px;text-align:right;min-width:185px}
+.ov-fiscal-detail-metric strong{font-family:var(--serif,Georgia,serif);font-size:29px}
+.ov-fiscal-detail-metric span,.ov-fiscal-detail-metric a{font-size:11px}
+.ov-fiscal-hint{padding:13px 5px;color:#65756a;font-size:12px;line-height:1.7}
+.ov-fiscal-columns{display:grid;grid-template-columns:1fr 1fr;gap:17px;margin:19px 0}
+.ov-fiscal-column{border:1px solid #dce3d9;border-radius:8px;padding:16px;background:#fff}
+.ov-fiscal-column h3{font-size:13px;letter-spacing:.02em;font-weight:700;margin:0 0 12px}
+.ov-fiscal-items{display:flex;flex-direction:column;gap:3px}
+.ov-fiscal-row{display:flex;align-items:center;justify-content:space-between;gap:10px;background:transparent;border:1px solid transparent;border-radius:5px;padding:8px 9px;text-align:left;color:#344e3c;font-size:11px}
+.ov-fiscal-row strong{white-space:nowrap;font-variant-numeric:tabular-nums}
+.ov-fiscal-row:hover,.ov-fiscal-row.selected{border-color:#bbd1bd;background:#eef4ec}
+.ov-fiscal-interpretation,.ov-fiscal-caution{font-size:12px;line-height:1.8;margin:14px 0;color:#596e5c}
+.ov-fiscal-caution{border-left:3px solid #baa16a;padding:9px 14px;background:#f8f6ee}
+.ov-fiscal-references{border-top:1px solid #dce3d9;display:flex;gap:15px;flex-wrap:wrap;padding-top:14px;margin-top:20px;font-size:11px}
+@media(max-width:760px){.ov-fiscal-explorer{padding:16px}.ov-fiscal-heading{flex-direction:column}.ov-fiscal-total{align-items:flex-start;text-align:left}.ov-fiscal-columns{grid-template-columns:1fr}.ov-fiscal-detail{flex-direction:column;align-items:flex-start}.ov-fiscal-detail-metric{align-items:flex-start;text-align:left}}
+@media print{.ov-fiscal-tabs,.ov-fiscal-legend,.ov-fiscal-references{display:none}.ov-fiscal-canvas{overflow:visible}.ov-fiscal-svg{min-width:0}}
