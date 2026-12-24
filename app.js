@@ -229,6 +229,7 @@ async function handleAction(event) {
     else if (action==='reset-search') {topic='all';query='';render();document.querySelector('#idea-search')?.focus({preventScroll:true});}
     else if (action==='journal-tab') {journalTab=control.dataset.tab;render();document.querySelector(`[data-tab="${journalTab}"]`)?.focus({preventScroll:true});}
     else if (action==='power-role') {powerRole=id;render();document.querySelector(`[data-action="power-role"][data-id="${id}"]`)?.focus({preventScroll:true});}
+    else if (action==='sector-select') {const y=window.scrollY;sectorSelection=id;render();requestAnimationFrame(()=>{window.scrollTo(0,y);document.querySelector(`[data-action="sector-select"][data-id="${id}"]`)?.focus({preventScroll:true});});}
     else if (action==='money-node') {
       const scroll = {top:window.scrollY,left:window.scrollX,behavior:'instant'};
       const focusSelector = control.classList.contains('money-choice') ? `.money-choice[data-id="${id}"]` : id ? `.money-svg-node[data-id="${id}"]` : '.money-reset';
