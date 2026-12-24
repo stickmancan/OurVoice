@@ -8,6 +8,7 @@ import { renderTrustPage } from './trust.js';
 import { renderPillarsPage, PILLARS } from './pillars.js';
 import { renderSectorExplorer } from './sectors.js';
 import { pillarBadge, visualLegend, typeBadge, metricLabel } from './visual-language.js';
+import { renderSystemPage, resolveSystem, SYSTEMS } from './systems.js';
 
 const COMMUNITY_URL = 'https://ourvoice-community.stickmancan.chatgpt.site';
 const app = document.querySelector('#app');
@@ -20,6 +21,7 @@ let powerRole = POWER_ROLES[0].id;
 let sectorSelection = 'energy';
 let sectorMarket = '';
 let sectorHistory = true;
+let accountabilityMode = 'all';
 let tri = { force: null, scale: null, enforcement: null, consent: null };
 let triTarget = '';
 let triExample = false;
@@ -183,6 +185,7 @@ function render(scroll=false) {
   let content;
   if (page==='explore') content=explorePage();
   else if (page==='pillars') content=renderPillarsPage(id);
+  else if (page==='systems') content=renderSystemPage(id,PILLARS,accountabilityMode);
   else if (page==='visual-key') content=visualLegend();
   else if (page==='focus') content=renderFocusPage(id||'overview');
   else if (page==='real') content=renderTrustPage();
@@ -196,7 +199,7 @@ function render(scroll=false) {
   else if (page==='about') content=aboutPage(id);
   else content=missingPage();
   app.innerHTML=header(page)+`<main id="main" class="page-shell" tabindex="-1">${content}</main>`+footer();
-  const titles={'visual-key':'Visual language & key',pillars:'Ten pillars of human prosperity',explore:'Ideas worth considering',focus:'Natural monopolies',real:'Keeping it real',community:'Community pilot',money:'Follow the money',idea:findIdea(id)?.title||'Idea',perspectives:'The reading room',power:'Who holds power?',trimarc:'The TriMarc',voice:'My voice',about:'Our purpose'};
+  const titles={systems:resolveSystem(id)?.node?.[1]||'Systems and accountability','visual-key':'Visual language & key',pillars:'Ten pillars of human prosperity',explore:'Ideas worth considering',focus:'Natural monopolies',real:'Keeping it real',community:'Community pilot',money:'Follow the money',idea:findIdea(id)?.title||'Idea',perspectives:'The reading room',power:'Who holds power?',trimarc:'The TriMarc',voice:'My voice',about:'Our purpose'};
   document.title=`${titles[page]||'A space for considered ideas'} — OurVoice`;
   if (scroll && !preserveMoneyScroll) { window.scrollTo({top:0,behavior:'instant'}); document.querySelector('#main').focus({preventScroll:true}); }
   if (page==='about'&&id==='privacy'&&scroll) document.querySelector('#privacy')?.scrollIntoView();
@@ -248,6 +251,7 @@ async function handleAction(event) {
     else if (action==='power-role') {powerRole=id;render();document.querySelector(`[data-action="power-role"][data-id="${id}"]`)?.focus({preventScroll:true});}
     else if (action==='sector-select') {const y=window.scrollY;sectorSelection=id;sectorMarket='';render();requestAnimationFrame(()=>{window.scrollTo(0,y);document.querySelector(`[data-action="sector-select"][data-id="${id}"]`)?.focus({preventScroll:true});});}
     else if (action==='sector-market') {const y=window.scrollY;sectorMarket=id;render();requestAnimationFrame(()=>{window.scrollTo(0,y);document.querySelector(`[data-action="sector-market"][data-id="${id}"]`)?.focus({preventScroll:true});});}
+    else if (action==='account-mode') {const y=window.scrollY;accountabilityMode=id;render();requestAnimationFrame(()=>{window.scrollTo(0,y);document.querySelector(`[data-action="account-mode"][data-id="${id}"]`)?.focus({preventScroll:true});});}
     else if (action==='sector-history') {const y=window.scrollY;sectorHistory=!sectorHistory;render();requestAnimationFrame(()=>{window.scrollTo(0,y);document.querySelector('[data-action="sector-history"]')?.focus({preventScroll:true});});}
     else if (action==='money-node') {
       const scroll = {top:window.scrollY,left:window.scrollX,behavior:'instant'};
