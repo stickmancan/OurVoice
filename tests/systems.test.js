@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PILLARS, renderPillarsPage } from '../pillars.js';
+import { PILLARS, renderPillarsPage, QUESTION_LETTERS, questionReference } from '../pillars.js';
 import { SYSTEMS, SYSTEM_LINKS, ACCOUNTABILITY, BANKING_ACCOUNTABILITY, resolveSystem, renderSystemPage, renderAccountability } from '../systems.js';
 
 test('ten stable pillars all expose system hierarchies and accountability maps',()=>{
@@ -40,4 +40,22 @@ test('pillar views also respect selected relationship modes',()=>{
 test('cross pillar links resolve without duplicates',()=>{
  for(const link of SYSTEM_LINKS){assert.ok(resolveSystem(link.from),link.from);assert.ok(resolveSystem(link.to),link.to);assert.notEqual(link.from,link.to);}
  assert.equal(resolveSystem('health-wealth/wealth/unknown'),null);
+});
+
+test('six questions use lowercase a–f while pillar identifiers remain 01–10',()=>{
+ assert.deepEqual(QUESTION_LETTERS,['a','b','c','d','e','f']);
+ const overview=renderPillarsPage();
+ for(const letter of QUESTION_LETTERS) assert.match(overview,new RegExp('<b>'+letter+'</b>'));
+ assert.doesNotMatch(overview,/<b>0[1-6]<\/b>/);
+ for(const [index,pillar] of PILLARS.entries()){
+  const html=renderPillarsPage(pillar.id);
+  for(const [questionIndex,letter] of QUESTION_LETTERS.entries()){
+   const reference=String(index+1).padStart(2,'0')+'.'+letter;
+   assert.equal(questionReference(pillar.id,questionIndex),reference);
+   assert.ok(html.includes('>'+reference+'</span>'),reference);
+   assert.ok(html.includes('>'+letter+'</span>'),letter);
+  }
+ }
+ assert.equal(questionReference('missing',0),null);
+ assert.equal(questionReference('water',6),null);
 });
