@@ -10,6 +10,12 @@ OurVoice is an early, working web app organised around ten pillars of human pros
 - **Repository:** https://github.com/stickmancan/OurVoice
 - **Version:** 0.2.0, 24 December 2026
 
+## Pillar-to-provider explorer (December 2026)
+
+The Power & Money responsibilities section now links institutions to numbered, icon-labelled pillars. The interactive provider explorer offers Food → GB grocery retailers and farming/processing, and Communication Networks → retail fixed broadband, mobile networks and fixed infrastructure. Market coverage and thresholds are *sector-specific*: grocery market shares are a 12-week spending snapshot; telecoms broadband market shares use a dated Ofcom connections series, not the physical infrastructure market. Every result labels its measurement basis.
+
+Company histories show only same-entity, sourced two-year revenue and statutory profit before tax figures (currently Tesco plc, Sainsbury’s Supermarkets Ltd and BT Group plc). Other entities are shown with unverified financial cells rather than inferred figures. Source links and reporting period accompany records, and accounts from different entities must not be directly interpreted as sector margins.
+
 ## Ten pillars of human prosperity
 
 1. Water
