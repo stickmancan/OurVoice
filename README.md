@@ -2,13 +2,28 @@
 
 **Constructive social media. Boring, considered and useful. Every voice belongs to a person.**
 
-OurVoice is an early, working web app for exploring ideas about essential services, natural monopolies and public accountability. It combines considered statements, a separate reception ladder, the founder's TriMarc framework, sourced explanations and interactive money flows.
+OurVoice is an early, working web app organised around ten pillars of human prosperity, examined with six consistent questions. Natural monopolies remain a supporting explanation of some networks, alongside public accountability, the founder's TriMarc framework and interactive money flows. It combines considered statements, a separate reception ladder, the founder's TriMarc framework, sourced explanations and interactive money flows.
 
 - **Notebook and guide:** https://stickmancan.github.io/OurVoice/
 - **Community owner preview:** https://ourvoice-community.stickmancan.chatgpt.site (owner access only; public membership is not open)
 - **Community TriMarc guide:** https://ourvoice-community.stickmancan.chatgpt.site/#/trimarc
 - **Repository:** https://github.com/stickmancan/OurVoice
-- **Version:** 0.1.0, 21 December 2026
+- **Version:** 0.2.0, 24 December 2026
+
+## Ten pillars of human prosperity
+
+1. Water
+2. Energy
+3. Food
+4. Housing
+5. Transport
+6. Communication Networks
+7. Information & Education
+8. **Health & Wealth** (health deliberately first, with separate strands)
+9. Security & Justice
+10. Community
+
+Every pillar uses the same six questions: what society needs; how it is provided; who owns and controls it; who pays and benefits; resilience and sustainability; and how it could be improved. The home page and primary navigation lead with this framework. Individual pages explain infrastructure and natural-monopoly characteristics only where relevant. TriMarc, reasoned ideas, money flows and the human-only community principles remain part of OurVoice.
 
 ## What this version does
 
