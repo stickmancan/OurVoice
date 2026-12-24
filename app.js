@@ -184,7 +184,7 @@ function render(scroll=false) {
   const preserveMoneyScroll = page === 'money' && lastRenderedPage === 'money';
   let content;
   if (page==='explore') content=explorePage();
-  else if (page==='pillars') content=renderPillarsPage(id);
+  else if (page==='pillars') content=renderPillarsPage(id,accountabilityMode);
   else if (page==='systems') content=renderSystemPage(id,PILLARS,accountabilityMode);
   else if (page==='visual-key') content=visualLegend();
   else if (page==='focus') content=renderFocusPage(id||'overview');
